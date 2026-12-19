@@ -1,0 +1,1180 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>편집국 — igPress</title>
+<link rel="stylesheet" href="/app.css">
+<style>
+.topbar{position:sticky;top:0;z-index:100;background:#fff;border-bottom:1px solid var(--line);height:58px;display:flex;align-items:center}
+.topbar .wrap{max-width:none;width:100%;padding:0 20px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:18px;font-weight:900;display:flex;align-items:center;gap:7px}
+.logo .mark{background:var(--ink);color:#fff;width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.pubsel{display:flex;align-items:center;gap:8px}
+.pubsel select{height:38px;padding:0 32px 0 12px;border:1px solid var(--line);border-radius:9px;font-weight:700;font-size:14px;background:#fff;max-width:220px}
+
+.shell{display:grid;grid-template-columns:210px 1fr;min-height:calc(100vh - 58px)}
+.side{border-right:1px solid var(--line);padding:18px 12px;background:var(--bg-soft)}
+.side .nav-item{display:flex;align-items:center;gap:10px;height:42px;padding:0 14px;border-radius:9px;font-weight:700;font-size:14px;color:var(--ink-soft);cursor:pointer;transition:.12s;margin-bottom:2px}
+.side .nav-item:hover{background:#fff;color:var(--ink)}
+.side .nav-item.on{background:var(--ink);color:#fff}
+.side .nav-item .ic{font-size:17px;width:20px;text-align:center}
+.side .grp{font-size:11px;font-weight:800;color:#aaa;letter-spacing:.08em;padding:14px 14px 6px}
+
+.main{padding:28px 32px;max-width:960px}
+.page-head{margin-bottom:22px}
+.page-head h1{font-size:25px;font-weight:900;letter-spacing:-.02em}
+.page-head p{color:var(--ink-soft);margin-top:4px}
+
+.statgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:28px}
+.statcard{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:#fff}
+.statcard b{font-size:26px;font-weight:900;display:block;line-height:1.1}
+.statcard span{font-size:12.5px;color:var(--ink-soft);font-weight:600}
+
+.artlist{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.artrow{display:flex;align-items:center;gap:14px;padding:15px 18px;border-bottom:1px solid var(--line-soft);transition:.1s}
+.artrow:last-child{border-bottom:none}
+.artrow:hover{background:var(--bg-soft)}
+.artrow .ti{flex:1;min-width:0}
+.artrow .ti h4{font-size:15.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.artrow .ti .sub{font-size:12.5px;color:#90909a;margin-top:3px}
+.artrow .acts{display:flex;gap:6px;flex-shrink:0}
+
+.toolbar{display:flex;gap:10px;margin-bottom:18px;align-items:center;flex-wrap:wrap}
+.toolbar .seg{display:flex;background:var(--bg-soft);border-radius:9px;padding:3px}
+.toolbar .seg button{height:32px;padding:0 14px;border-radius:7px;font-weight:700;font-size:13px;color:var(--ink-soft)}
+.toolbar .seg button.on{background:#fff;color:var(--ink);box-shadow:var(--shadow)}
+
+.editor{display:grid;grid-template-columns:1fr 300px;gap:22px;align-items:start}
+.ed-main .field label{font-size:13px}
+.ed-side{position:sticky;top:76px;display:flex;flex-direction:column;gap:16px}
+.ed-panel{border:1px solid var(--line);border-radius:12px;padding:18px;background:#fff}
+.ed-panel h4{font-size:14px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:7px}
+.titleInput{width:100%;font-size:26px;font-weight:800;border:none;padding:8px 0;letter-spacing:-.02em}
+.titleInput:focus{outline:none}
+.bodyInput{width:100%;min-height:420px;border:1px solid var(--line);border-radius:10px;padding:16px;font-size:15.5px;line-height:1.8;resize:vertical}
+.bodyInput:focus{outline:none;border-color:var(--ink)}
+
+.ai-box{background:linear-gradient(135deg,#eef1fd,#f5edfd);border:1px solid #dfe3fb;border-radius:12px;padding:18px}
+.ai-box h4{font-size:14px;font-weight:800;margin-bottom:4px;color:#3b3b6b}
+.ai-box .st{font-size:11.5px;font-weight:700;margin-bottom:12px}
+.ai-box .st.live{color:var(--ok)}.ai-box .st.local{color:var(--warn)}
+
+.memberrow{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line-soft)}
+.role-pill{font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px}
+.role-owner{background:#fff3e0;color:#c77800}.role-editor{background:#eef1fd;color:#3b5bdb}.role-reporter{background:#f0f0f3;color:#70707a}
+
+.catchip{display:inline-flex;align-items:center;gap:8px;background:var(--bg-soft);border:1px solid var(--line);border-radius:100px;padding:7px 8px 7px 14px;font-weight:700;font-size:13.5px;margin:0 8px 8px 0}
+.catchip button{color:#b0b0b8;font-size:16px;width:20px;height:20px;border-radius:50%}
+.catchip button:hover{background:#fdecee;color:var(--accent)}
+
+.hide{display:none!important}
+.center-load{text-align:center;padding:70px 20px;color:#a0a0a8}
+.empty-state{text-align:center;padding:50px 20px;color:#a0a0a8;border:1px dashed var(--line);border-radius:12px}
+
+@media(max-width:860px){.shell{grid-template-columns:1fr}.side{display:none}.editor{grid-template-columns:1fr}.statgrid{grid-template-columns:repeat(2,1fr)}.main{padding:20px}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="wrap">
+    <a href="/" class="logo"><span class="mark">ig</span>Press</a>
+    <div class="pubsel">
+      <select id="pubSelect" onchange="selectPub(this.value)"></select>
+      <button class="btn btn-ghost btn-sm" onclick="openFound()">＋ 새 언론사</button>
+    </div>
+    <div class="flex ac gap-sm">
+      <span class="small muted" id="meName"></span>
+      <button class="btn btn-ghost btn-sm" onclick="IG.clearAuth();location.href='/'">로그아웃</button>
+    </div>
+  </div>
+</div>
+
+<div class="shell">
+  <aside class="side">
+    <div class="grp">편집국</div>
+    <div class="nav-item on" data-page="dash" onclick="go('dash')"><span class="ic">📊</span>대시보드</div>
+    <div class="nav-item" data-page="articles" onclick="go('articles')"><span class="ic">📄</span>기사 관리</div>
+    <div class="nav-item" data-page="write" onclick="go('write')"><span class="ic">✍️</span>기사 작성</div>
+    <div class="nav-item" data-page="sources" onclick="go('sources')"><span class="ic">📡</span>소스 모니터링</div>
+    <div class="nav-item" data-page="analytics" onclick="go('analytics')"><span class="ic">📈</span>분석</div>
+    <div class="nav-item" data-page="newsletter" onclick="go('newsletter')"><span class="ic">📨</span>뉴스레터</div>
+    <div class="nav-item" data-page="video" onclick="go('video')"><span class="ic">🎬</span>카드뉴스 영상</div>
+    <div class="grp">지면 설정</div>
+    <div class="nav-item" data-page="categories" onclick="go('categories')"><span class="ic">🗂️</span>카테고리</div>
+    <div class="nav-item" data-page="members" onclick="go('members')"><span class="ic">👥</span>필진</div>
+    <div class="nav-item" data-page="settings" onclick="go('settings')"><span class="ic">⚙️</span>언론사 설정</div>
+    <div class="grp">지면</div>
+    <div class="nav-item" id="viewSiteBtn" onclick="viewSite()"><span class="ic">🔗</span>공개 지면 열기</div>
+  </aside>
+
+  <main class="main" id="mainArea">
+    <div class="center-load">불러오는 중…</div>
+  </main>
+</div>
+
+<!-- 창간 마법사 -->
+<div class="modal-bg" id="foundModal">
+  <div class="modal modal-lg">
+    <div class="modal-head"><h3>언론사 창간</h3><button class="x" onclick="closeFound()">×</button></div>
+    <div class="modal-body">
+      <div class="field"><label>언론사 이름 *</label><input class="input" id="fName" placeholder="예: 한겨울신문, 테크데일리" oninput="previewBanner()"></div>
+      <div class="field"><label>슬로건</label><input class="input" id="fTag" placeholder="예: 진실의 온도" oninput="previewBanner()"></div>
+      <div class="field"><label>소개</label><input class="input" id="fDesc" placeholder="어떤 언론사인가요?"></div>
+      <div class="flex gap">
+        <div class="field" style="flex:1"><label>주소(영문 권장)</label><input class="input" id="fSlug" placeholder="winterpress" oninput="checkSlug()"><div class="hint" id="slugHint">공개 지면 주소: /p/<span id="slugPrev">winterpress</span></div></div>
+      </div>
+      <div class="flex gap">
+        <div class="field"><label>브랜드 색</label><input type="color" class="input" id="fBrand" value="#1a1a2e" style="height:46px;padding:4px" oninput="previewBanner()"></div>
+        <div class="field"><label>포인트 색</label><input type="color" class="input" id="fAccent" value="#e94560" style="height:46px;padding:4px" oninput="previewBanner()"></div>
+        <div class="field" style="flex:1"><label>지면 미리보기</label>
+          <div id="bannerPrev" style="height:46px;border-radius:9px;display:flex;align-items:center;padding:0 16px;color:#fff;font-weight:900;font-size:16px;background:linear-gradient(135deg,#1a1a2e,#e94560)">제호</div>
+        </div>
+      </div>
+      <button class="btn btn-accent btn-lg" style="width:100%;margin-top:6px" id="foundBtn" onclick="doFound()">창간하기</button>
+    </div>
+  </div>
+</div>
+
+<script src="/common.js"></script>
+<script>
+let state = { pubs:[], current:null, role:null, categories:[], articles:[], artFilter:'all', editing:null, aiStatus:null };
+
+async function boot(){
+  if(!IG.getToken()){ location.href='/'; return; }
+  const u=IG.getUser(); if(u) document.getElementById('meName').textContent=u.name+'님';
+  try{ await IG.api('/api/me'); }catch{ location.href='/'; return; }
+  try{ state.aiStatus = await IG.api('/api/ai/status'); }catch{}
+  await loadPubs();
+  const params=new URLSearchParams(location.search);
+  if(params.get('found')==='1' || state.pubs.length===0){ openFound(); }
+}
+
+async function loadPubs(){
+  const {publications}=await IG.api('/api/publications');
+  state.pubs=publications;
+  const sel=document.getElementById('pubSelect');
+  sel.innerHTML=publications.map(p=>`<option value="${p.id}">${IG.esc(p.name)}</option>`).join('')||'<option>언론사 없음</option>';
+  if(publications.length){
+    if(!state.current||!publications.find(p=>p.id===state.current.id)) state.current=publications[0];
+    sel.value=state.current.id;
+    await loadPubDetail();
+    go('dash');
+  } else {
+    document.getElementById('mainArea').innerHTML='<div class="empty-state">아직 창간한 언론사가 없습니다.<br><br><button class="btn btn-accent" onclick="openFound()">첫 언론사 창간하기</button></div>';
+  }
+}
+async function selectPub(id){
+  state.current=state.pubs.find(p=>p.id==id); if(!state.current)return;
+  await loadPubDetail(); go('dash');
+}
+async function loadPubDetail(){
+  const d=await IG.api('/api/publications/'+state.current.id);
+  state.role=d.role; state.current=Object.assign(state.current,d.publication);
+  try{ state.categories=(await IG.api('/api/publications/'+state.current.id+'/categories')).categories; }catch{ state.categories=[]; }
+}
+
+function go(page){
+  document.querySelectorAll('.side .nav-item[data-page]').forEach(n=>n.classList.toggle('on',n.dataset.page===page));
+  if(page==='dash') renderDash();
+  else if(page==='articles') renderArticles();
+  else if(page==='write') renderWrite();
+  else if(page==='sources') renderSources();
+  else if(page==='analytics') renderAnalytics();
+  else if(page==='newsletter') renderNewsletter();
+  else if(page==='video') renderVideo();
+  else if(page==='categories') renderCategories();
+  else if(page==='members') renderMembers();
+  else if(page==='settings') renderSettings();
+}
+function viewSite(){ if(state.current) window.open('/p/'+encodeURIComponent(state.current.slug),'_blank'); }
+
+/* ---------- 대시보드 ---------- */
+async function renderDash(){
+  const m=document.getElementById('mainArea');
+  m.innerHTML=`<div class="page-head"><h1>${IG.esc(state.current.name)}</h1><p>${IG.esc(state.current.tagline||'편집국 대시보드')}</p></div>
+    <div class="statgrid" id="statGrid"><div class="center-load" style="grid-column:1/-1">통계 불러오는 중…</div></div>
+    <div class="page-head"><h1 style="font-size:19px">최근 기사</h1></div>
+    <div id="recentArts"></div>`;
+  try{
+    const {stats}=await IG.api('/api/publications/'+state.current.id+'/stats');
+    document.getElementById('statGrid').innerHTML=`
+      <div class="statcard"><b class="mono">${stats.published}</b><span>발행 기사</span></div>
+      <div class="statcard"><b class="mono">${stats.drafts}</b><span>작성 중 초안</span></div>
+      <div class="statcard"><b class="mono">${stats.views.toLocaleString()}</b><span>누적 조회수</span></div>
+      <div class="statcard"><b class="mono">${stats.subscribers}</b><span>구독자</span></div>
+      <div class="statcard"><b class="mono">${stats.members}</b><span>필진</span></div>`;
+  }catch{}
+  try{
+    const {articles}=await IG.api('/api/publications/'+state.current.id+'/articles');
+    state.articles=articles;
+    const recent=articles.slice(0,5);
+    document.getElementById('recentArts').innerHTML=recent.length?`<div class="artlist">${recent.map(artRowHTML).join('')}</div>`:'<div class="empty-state">아직 기사가 없습니다. <button class="btn btn-accent btn-sm" onclick="go(\'write\')">기사 작성하기</button></div>';
+  }catch{}
+}
+
+/* ---------- 기사 관리 ---------- */
+function artRowHTML(a){
+  const badge=a.status==='published'?'<span class="badge badge-pub">발행</span>':'<span class="badge badge-draft">초안</span>';
+  const lead=a.is_lead?'<span class="badge badge-lead">머리기사</span>':'';
+  const aiB=a.source==='ai'?'<span class="badge badge-ai">AI</span>':'';
+  return `<div class="artrow">
+    <div class="ti"><h4>${IG.esc(a.title)}</h4><div class="sub">${badge} ${lead} ${aiB} ${IG.esc(a.category||'미분류')} · ${a.views||0} 조회 · ${IG.timeAgo(a.updated_at)}</div></div>
+    <div class="acts">
+      <button class="btn btn-ghost btn-sm" onclick="editArticle(${a.id})">편집</button>
+      ${a.status==='published'
+        ? `<button class="btn btn-ghost btn-sm" onclick="togglePub(${a.id},false)">발행취소</button>`
+        : `<button class="btn btn-accent btn-sm" onclick="togglePub(${a.id},true)">발행</button>`}
+    </div></div>`;
+}
+async function renderArticles(){
+  const m=document.getElementById('mainArea');
+  m.innerHTML=`<div class="page-head jb flex ac"><div><h1>기사 관리</h1></div><button class="btn btn-accent" onclick="go('write')">＋ 새 기사</button></div>
+    <div class="toolbar"><div class="seg">
+      <button class="on" data-f="all" onclick="filterArt('all')">전체</button>
+      <button data-f="published" onclick="filterArt('published')">발행</button>
+      <button data-f="draft" onclick="filterArt('draft')">초안</button>
+    </div></div>
+    <div id="artListWrap"><div class="center-load">불러오는 중…</div></div>`;
+  const {articles}=await IG.api('/api/publications/'+state.current.id+'/articles');
+  state.articles=articles; paintArt();
+}
+function filterArt(f){ state.artFilter=f; document.querySelectorAll('.toolbar .seg button').forEach(b=>b.classList.toggle('on',b.dataset.f===f)); paintArt(); }
+function paintArt(){
+  let list=state.articles;
+  if(state.artFilter!=='all') list=list.filter(a=>a.status===state.artFilter);
+  const w=document.getElementById('artListWrap');
+  w.innerHTML=list.length?`<div class="artlist">${list.map(artRowHTML).join('')}</div>`:'<div class="empty-state">해당하는 기사가 없습니다.</div>';
+}
+async function togglePub(id,pub){
+  try{ await IG.api('/api/articles/'+id+'/'+(pub?'publish':'unpublish'),{method:'POST'});
+    IG.toast(pub?'발행되었습니다':'발행이 취소되었습니다');
+    const {articles}=await IG.api('/api/publications/'+state.current.id+'/articles'); state.articles=articles;
+    const onDash=document.getElementById('statGrid'); if(onDash) renderDash(); else paintArt();
+  }catch(e){ IG.toast(e.message,true); }
+}
+
+/* ---------- 기사 작성/편집 ---------- */
+function renderWrite(a){
+  state.editing=a||null;
+  const m=document.getElementById('mainArea');
+  const catOpts=state.categories.map(c=>`<option value="${c.id}" ${a&&a.category_id===c.id?'selected':''}>${IG.esc(c.name)}</option>`).join('');
+  const ai=state.aiStatus||{live:false,provider:'local'};
+  m.innerHTML=`
+  <div class="page-head"><h1>${a?'기사 편집':'새 기사'}</h1></div>
+  <div class="editor">
+    <div class="ed-main">
+      <input class="titleInput" id="edTitle" placeholder="기사 제목을 입력하세요" value="${a?IG.esc(a.title):''}">
+      <div class="field" style="margin-top:8px"><textarea class="input" id="edSummary" placeholder="요약 (한두 문장, 목록·공유에 쓰입니다)" style="min-height:52px;resize:vertical">${a?IG.esc(a.summary):''}</textarea></div>
+      <textarea class="bodyInput" id="edBody" placeholder="본문을 입력하거나, 오른쪽 AI 작성으로 초안을 만들어 보세요.&#10;&#10;문단은 빈 줄로 구분됩니다.">${a?IG.esc(a.body):''}</textarea>
+    </div>
+    <div class="ed-side">
+      <div class="ai-box">
+        <h4>🤖 AI 기사 작성</h4>
+        <div class="st ${ai.live?'live':'local'}">${ai.live?('● 실시간 생성 ('+ai.provider+')'):'● 로컬 초안 모드 (API 키 미설정)'}</div>
+        <div class="field"><input class="input" id="aiTopic" placeholder="주제 (예: 지역 경제 동향)"></div>
+        <div class="field"><input class="input" id="aiKeywords" placeholder="키워드 (쉼표로 구분)"></div>
+        <div class="flex gap-sm" style="margin-bottom:10px">
+          <select class="select" id="aiTone"><option value="neutral">보도체</option><option value="analytical">해설체</option><option value="critical">논평체</option><option value="friendly">친화체</option></select>
+          <select class="select" id="aiLen"><option value="short">짧게</option><option value="medium" selected>보통</option><option value="long">길게</option></select>
+        </div>
+        <button class="btn btn-primary" style="width:100%" id="aiBtn" onclick="genAI()">초안 생성</button>
+      </div>
+      <div class="ed-panel">
+        <h4>발행 설정</h4>
+        <div class="field"><label>카테고리</label><select class="select" id="edCat"><option value="">미분류</option>${catOpts}</select></div>
+        <div class="field"><label>바이라인</label><input class="input" id="edByline" placeholder="기자명" value="${a?IG.esc(a.byline):''}"></div>
+        <label class="flex ac gap-sm" style="font-size:13.5px;font-weight:700;margin-bottom:14px;cursor:pointer"><input type="checkbox" id="edLead" ${a&&a.is_lead?'checked':''}> 머리기사로 지정</label>
+        <button class="btn btn-ghost" style="width:100%;margin-bottom:8px" onclick="saveArticle(false)">초안 저장</button>
+        <button class="btn btn-accent" style="width:100%" onclick="saveArticle(true)">저장하고 발행</button>
+      </div>
+      <div class="ed-panel" style="margin-top:14px">
+        <h4>🖼️ 카드 이미지 <span class="tiny muted">(첫 장이 표지)</span></h4>
+        ${a?`
+        <div id="cardImgList" class="tiny muted" style="margin-bottom:10px">불러오는 중…</div>
+        <div class="field"><input type="file" id="ciFile" accept="image/*" style="width:100%;font-size:12px"></div>
+        <div class="flex gap-sm" style="margin-bottom:8px"><button class="btn btn-ghost btn-sm" style="flex:1" onclick="ciUpload(this)">파일 추가</button>
+          <button class="btn btn-ghost btn-sm" style="flex:1" onclick="ciAddUrl()">URL 추가</button></div>
+        <div class="flex gap-sm" style="margin-bottom:6px">
+          <select class="select" id="ciStyle" style="flex:2;font-size:12px"></select>
+          <select class="select" id="ciCount" style="flex:1;font-size:12px">
+            <option value="1">1장</option><option value="2">2장</option><option value="3">3장</option><option value="4">4장</option>
+          </select>
+        </div>
+        <button class="btn btn-primary btn-sm" style="width:100%" id="ciGenBtn" onclick="ciGenerate(this)">✨ 이미지 자동생성</button>
+        <div class="hint" id="ciGenHint">제목·요약으로 카드 이미지를 만듭니다.</div>
+        `:`<div class="hint">기사를 먼저 저장하면 카드 이미지를 추가·자동생성할 수 있습니다.</div>`}
+      </div>
+    </div>
+  </div>`;
+  if(a) loadCardImages(a.id);
+}
+let cardImages=[];
+async function loadCardImages(id){
+  try{ const r=await IG.api('/api/articles/'+id+'/images'); cardImages=r.images||[];
+    const hint=document.getElementById('ciGenHint');
+    if(hint&&r.generator){ const gp=r.generator.provider;
+      hint.textContent = gp==='pollinations' ? '무료 AI 이미지(Pollinations)로 만듭니다 — 키·가입이 필요 없습니다.'
+        : gp==='openai' ? 'AI 이미지(OpenAI)로 만듭니다.'
+        : '브랜드 디자인 이미지를 만듭니다.'; }
+    const stSel=document.getElementById('ciStyle');
+    if(stSel&&r.generator&&r.generator.styles){ stSel.innerHTML=r.generator.styles.map(s=>`<option value="${s.key}" ${s.key===r.generator.default_style?'selected':''}>${IG.esc(s.label)}</option>`).join(''); }
+    paintCardImages();
+  }catch(e){ const w=document.getElementById('cardImgList'); if(w)w.textContent='불러오지 못했습니다.'; }
+}
+function paintCardImages(){
+  const w=document.getElementById('cardImgList'); if(!w)return;
+  if(!cardImages.length){ w.innerHTML='<span class="muted">아직 이미지가 없습니다.</span>'; return; }
+  w.innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${cardImages.map((u,i)=>`
+    <div style="position:relative;border:1px solid var(--line,#e3e3e8);border-radius:8px;overflow:hidden">
+      <img src="${IG.esc(u)}" style="width:100%;height:80px;object-fit:cover;display:block;background:#f0f0f2">
+      ${i===0?'<span style="position:absolute;top:4px;left:4px;background:var(--accent);color:#fff;font-size:9px;font-weight:800;padding:2px 5px;border-radius:4px">표지</span>':''}
+      <div style="display:flex;border-top:1px solid var(--line,#eee)">
+        ${i>0?`<button title="앞으로" onclick="ciMove(${i},-1)" style="flex:1;border:0;background:#fafafb;cursor:pointer;font-size:12px;padding:3px">←</button>`:''}
+        ${i!==0?`<button title="표지로" onclick="ciMove(${i},'cover')" style="flex:1;border:0;background:#fafafb;cursor:pointer;font-size:11px;padding:3px">표지</button>`:''}
+        ${i<cardImages.length-1?`<button title="뒤로" onclick="ciMove(${i},1)" style="flex:1;border:0;background:#fafafb;cursor:pointer;font-size:12px;padding:3px">→</button>`:''}
+        <button title="삭제" onclick="ciDel(${i})" style="flex:1;border:0;background:#fff;color:#c0392b;cursor:pointer;font-size:12px;padding:3px">✕</button>
+      </div>
+    </div>`).join('')}</div>`;
+}
+async function ciSave(){
+  try{ const r=await IG.api('/api/articles/'+state.editing.id+'/images',{method:'PUT',body:{images:cardImages}}); cardImages=r.images; paintCardImages(); }
+  catch(e){ IG.toast(e.message,true); }
+}
+function ciDel(i){ cardImages.splice(i,1); paintCardImages(); ciSave(); }
+function ciMove(i,dir){
+  if(dir==='cover'){ const [x]=cardImages.splice(i,1); cardImages.unshift(x); }
+  else { const j=i+dir; if(j<0||j>=cardImages.length)return; const t=cardImages[i];cardImages[i]=cardImages[j];cardImages[j]=t; }
+  paintCardImages(); ciSave();
+}
+async function ciAddUrl(){
+  const url=prompt('이미지 URL을 입력하세요 (https://...)'); if(!url)return;
+  try{ const r=await IG.api('/api/articles/'+state.editing.id+'/images/url',{method:'POST',body:{url:url.trim()}}); cardImages=r.images; paintCardImages(); IG.toast('추가되었습니다'); }
+  catch(e){ IG.toast(e.message,true); }
+}
+async function ciUpload(btn){
+  const f=document.getElementById('ciFile').files[0]; if(!f)return IG.toast('이미지 파일을 선택해 주세요',true);
+  if(f.size>12*1024*1024)return IG.toast('파일이 너무 큽니다(최대 12MB)',true);
+  btn.disabled=true; btn.textContent='업로드 중…';
+  try{ const buf=await f.arrayBuffer();
+    const r=await fetch('/api/articles/'+state.editing.id+'/images?name='+encodeURIComponent(f.name),{method:'POST',headers:{authorization:'Bearer '+IG.getToken(),'content-type':f.type||'image/jpeg'},body:buf}).then(x=>x.json());
+    if(r.error)throw new Error(r.error); cardImages=r.images; paintCardImages(); IG.toast('추가되었습니다');
+  }catch(e){ IG.toast(e.message,true); } finally{ btn.disabled=false; btn.textContent='파일 추가'; document.getElementById('ciFile').value=''; }
+}
+async function ciGenerate(btn){
+  const style=document.getElementById('ciStyle')?.value;
+  const count=parseInt(document.getElementById('ciCount')?.value,10)||1;
+  btn.disabled=true; btn.innerHTML='<span class="spin"></span> 생성 중…'+(count>1?' (최대 '+count+'장)':'');
+  try{ const r=await IG.api('/api/articles/'+state.editing.id+'/images/generate',{method:'POST',body:{style,count}});
+    cardImages=r.images; paintCardImages();
+    const n=(r.added&&r.added.length)||1;
+    IG.toast((r.provider==='local'?'디자인 이미지':'AI 이미지')+' '+n+'장을 생성했습니다'); }
+  catch(e){ IG.toast(e.message,true); } finally{ btn.disabled=false; btn.innerHTML='✨ 이미지 자동생성'; }
+}
+async function editArticle(id){
+  try{ const {article}=await IG.api('/api/articles/'+id); renderWrite(article); }catch(e){ IG.toast(e.message,true); }
+}
+async function genAI(){
+  const topic=document.getElementById('aiTopic').value.trim();
+  if(!topic) return IG.toast('기사 주제를 입력해 주세요',true);
+  const btn=document.getElementById('aiBtn'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> 생성 중…';
+  try{
+    const body={publication_id:state.current.id,topic,keywords:document.getElementById('aiKeywords').value,tone:document.getElementById('aiTone').value,length:document.getElementById('aiLen').value,category_id:document.getElementById('edCat').value||null};
+    const {draft}=await IG.api('/api/ai/generate',{method:'POST',body});
+    document.getElementById('edTitle').value=draft.title;
+    document.getElementById('edSummary').value=draft.summary;
+    document.getElementById('edBody').value=draft.body;
+    if(draft.byline&&!document.getElementById('edByline').value) document.getElementById('edByline').value=draft.byline;
+    state.aiSource=true;
+    IG.toast(draft.fallback?'로컬 초안을 생성했습니다 (API 키 설정 시 실제 AI로 생성)':'AI 초안을 생성했습니다');
+  }catch(e){ IG.toast(e.message,true); }
+  finally{ btn.disabled=false; btn.textContent='초안 생성'; }
+}
+async function saveArticle(publish){
+  const title=document.getElementById('edTitle').value.trim();
+  const bodyText=document.getElementById('edBody').value.trim();
+  if(!title||!bodyText) return IG.toast('제목과 본문을 입력해 주세요',true);
+  const payload={title,summary:document.getElementById('edSummary').value.trim(),body:bodyText,category_id:document.getElementById('edCat').value||null,byline:document.getElementById('edByline').value.trim(),is_lead:document.getElementById('edLead').checked?1:0};
+  try{
+    let art;
+    if(state.editing){ art=(await IG.api('/api/articles/'+state.editing.id,{method:'PUT',body:payload})).article; }
+    else { payload.source=state.aiSource?'ai':'manual'; art=(await IG.api('/api/publications/'+state.current.id+'/articles',{method:'POST',body:payload})).article; }
+    if(publish && art.status!=='published'){ await IG.api('/api/articles/'+art.id+'/publish',{method:'POST'}); art.status='published'; }
+    const wasNew=!state.editing;
+    state.aiSource=false;
+    IG.toast(publish?'발행되었습니다':'저장되었습니다');
+    if(publish){ go('articles'); }
+    else { renderWrite(art); if(wasNew) IG.toast('이제 카드 이미지를 추가·자동생성할 수 있습니다'); }
+  }catch(e){ IG.toast(e.message,true); }
+}
+
+/* ---------- 소스 모니터링 ---------- */
+async function renderSources(){
+  const canEdit=['owner','editor'].includes(state.role);
+  const ai=state.aiStatus||{live:false,provider:'local'};
+  const catOpts=state.categories.map(c=>`<option value="${c.id}">${IG.esc(c.name)}</option>`).join('');
+  const m=document.getElementById('mainArea');
+  m.innerHTML=`<div class="page-head jb flex ac"><div><h1>소스 모니터링</h1><p>타겟 언론사 RSS와 연예인·셀럽의 유튜브·인스타·틱톡을 등록하면, 새 기사·게시물을 감지해 AI가 기사 초안으로 만듭니다.</p></div>
+      <button class="btn btn-accent" onclick="runAllSources(this)">전체 수집 실행</button></div>
+    <div class="ai-box" style="margin-bottom:18px">
+      <h4>🤖 재작성 엔진</h4>
+      <div class="st ${ai.live?'live':'local'}">${ai.live?('● 실시간 재작성 ('+ai.provider+')'):'● 로컬 모드 — API 키 설정 시 완전 재작성됩니다'}</div>
+      <div class="tiny muted">원문을 복제하지 않고 사실만 참고해 새 문장으로 작성합니다. 생성물은 기본적으로 초안으로 저장되며, 발행 전 검토할 수 있습니다.</div>
+    </div>
+    ${canEdit?`<div class="card" style="padding:20px;margin-bottom:18px">
+      <h4 style="font-weight:800;margin-bottom:12px">소스 등록</h4>
+      <div class="flex gap" style="margin-bottom:10px">
+        <select class="select" id="srcPlatform" onchange="onPlatformChange()" style="max-width:150px">
+          <option value="rss">📰 언론사 RSS</option>
+          <option value="youtube">▶ 유튜브</option>
+          <option value="instagram">📷 인스타그램</option>
+          <option value="tiktok">🎵 틱톡</option>
+          <option value="twitter">𝕏 X(트위터)</option>
+          <option value="naverblog">N 네이버 블로그</option>
+        </select>
+        <input class="input" id="srcSubject" placeholder="대상/인물명(예: 셀럽A) — 선택" style="flex:1">
+        <input class="input" id="srcName" placeholder="소스 이름 — 선택" style="flex:1">
+      </div>
+      <input class="input" id="srcUrl" placeholder="RSS/피드 주소 (예: https://.../rss)" style="width:100%;margin-bottom:6px">
+      <div class="hint" id="srcHint" style="margin-bottom:10px">언론사가 제공하는 RSS/피드 주소를 넣으세요.</div>
+      <div class="flex gap" style="margin-bottom:10px">
+        <select class="select" id="srcCat"><option value="">카테고리 자동(미분류)</option>${catOpts}</select>
+        <select class="select" id="srcTone"><option value="neutral">보도체</option><option value="analytical">해설체</option><option value="critical">논평체</option><option value="friendly">친화체</option></select>
+        <select class="select" id="srcLen"><option value="short">짧게</option><option value="medium" selected>보통</option><option value="long">길게</option></select>
+      </div>
+      <div class="flex gap" style="align-items:center">
+        <label class="flex ac gap-sm small" style="font-weight:700;cursor:pointer"><input type="checkbox" id="srcShowSrc" checked> 출처 링크 표기</label>
+        <label class="flex ac gap-sm small" style="font-weight:700;cursor:pointer"><input type="checkbox" id="srcAuto"> 재작성 후 바로 발행(미체크 시 초안)</label>
+        <button class="btn btn-primary btn-sm" style="margin-left:auto" onclick="addSource(this)">소스 추가</button>
+      </div>
+    </div>`:''}
+    <div id="srcList"><div class="center-load">불러오는 중…</div></div>
+    <div class="page-head jb flex ac" style="margin-top:28px"><h1 style="font-size:19px">수집 현황</h1><button class="btn btn-ghost btn-sm" onclick="loadStatus()">새로고침</button></div>
+    <div id="statusWrap"></div>
+    <div class="page-head" style="margin-top:28px"><h1 style="font-size:19px">재작성된 기사</h1></div>
+    <div id="ingestList"></div>`;
+  await loadSources();
+  await loadStatus();
+  await loadIngested();
+}
+async function loadStatus(){
+  const w=document.getElementById('statusWrap'); if(!w)return;
+  try{
+    const d=await IG.api('/api/publications/'+state.current.id+'/collection-status');
+    const okRate=d.summary.runs?Math.round(d.summary.ok/d.summary.runs*100):0;
+    let html=`<div class="statgrid" style="grid-template-columns:repeat(3,1fr);margin-bottom:14px">
+      <div class="statcard"><b class="mono">${d.summary.runs}</b><span>총 수집 실행</span></div>
+      <div class="statcard"><b class="mono">${okRate}%</b><span>성공률</span></div>
+      <div class="statcard"><b class="mono">${d.summary.generated}</b><span>누적 생성 기사</span></div>
+    </div>`;
+    // 실패/주의 소스
+    const trouble=d.sources.filter(s=>s.last_status==='error');
+    if(trouble.length){
+      html+=`<div class="card" style="padding:14px 18px;margin-bottom:14px;border-color:#f3c0c6;background:#fdf3f4">
+        <div style="font-weight:800;color:var(--accent);margin-bottom:8px">⚠ 주의가 필요한 소스</div>
+        ${trouble.map(s=>`<div class="small" style="padding:4px 0">• ${IG.esc(s.subject_name||s.name)} — <b>${s.fail_streak}회 연속 실패</b>${s.active?'':' <span class="badge badge-draft">자동중지됨</span>'} <span class="muted">${IG.esc((s.last_error||'').slice(0,80))}</span></div>`).join('')}
+      </div>`;
+    }
+    // 최근 로그
+    html+=`<div class="artlist">${d.logs.slice(0,15).map(l=>`
+      <div class="artrow">
+        <div class="ti"><h4>${l.ok?'<span class="badge badge-pub">성공</span>':'<span class="badge" style="background:#fdecee;color:var(--accent)">실패</span>'} ${IG.esc(l.subject_name||l.source_name)} <span class="tiny muted">${l.trigger==='auto'?'자동':'수동'}</span></h4>
+        <div class="sub">${l.ok?('감지 '+l.found+' · 생성 '+l.created+' · 중복 '+l.skipped):('오류: '+IG.esc((l.error||'').slice(0,70)))} · ${l.attempts>1?l.attempts+'회 시도 · ':''}${l.duration_ms}ms · ${IG.timeAgo(l.created_at)}</div></div>
+      </div>`).join('')||'<div class="empty-state">아직 수집 기록이 없습니다.</div>'}</div>`;
+    w.innerHTML=html;
+  }catch(e){ w.innerHTML='<div class="muted small">현황을 불러오지 못했습니다.</div>'; }
+}
+async function loadSources(){
+  const {sources}=await IG.api('/api/publications/'+state.current.id+'/sources');
+  const w=document.getElementById('srcList');
+  if(!sources.length){ w.innerHTML='<div class="empty-state">등록된 소스가 없습니다. 위에서 타겟 언론사의 RSS 주소를 추가해 보세요.</div>'; return; }
+  const canEdit=['owner','editor'].includes(state.role);
+  const platBadge={rss:'📰 RSS',youtube:'▶ 유튜브',instagram:'📷 인스타',tiktok:'🎵 틱톡',twitter:'𝕏 X',naverblog:'N 블로그'};
+  w.innerHTML=`<div class="artlist">${sources.map(s=>`
+    <div class="artrow">
+      <div class="ti">
+        <h4>${IG.esc(s.subject_name||s.name)} <span class="badge badge-ai">${platBadge[s.platform]||s.platform}</span> ${s.active?'':'<span class="badge badge-draft">중지</span>'} ${s.auto_publish?'<span class="badge badge-pub">자동발행</span>':'<span class="badge badge-draft">초안</span>'}</h4>
+        <div class="sub">${IG.esc(s.feed_url)} · ${s.category||'미분류'} · 생성 ${s.generated_count}건 · ${s.last_checked?('최근수집 '+IG.timeAgo(s.last_checked)):'수집 전'}</div>
+      </div>
+      <div class="acts">
+        <button class="btn btn-accent btn-sm" onclick="runSource(${s.id},this)">수집</button>
+        ${canEdit?`<button class="btn btn-ghost btn-sm" onclick="toggleSource(${s.id},${s.active?0:1})">${s.active?'중지':'재개'}</button>
+        <button class="btn btn-ghost btn-sm" onclick="delSource(${s.id})">삭제</button>`:''}
+      </div>
+    </div>`).join('')}</div>`;
+}
+async function loadIngested(){
+  const {ingested}=await IG.api('/api/publications/'+state.current.id+'/ingested');
+  const w=document.getElementById('ingestList');
+  if(!ingested.length){ w.innerHTML='<div class="empty-state">아직 재작성된 기사가 없습니다.</div>'; return; }
+  const platBadge={rss:'AI재작성',youtube:'▶ 유튜브',instagram:'📷 인스타',tiktok:'🎵 틱톡',twitter:'𝕏 X',naverblog:'N 블로그'};
+  w.innerHTML=`<div class="artlist">${ingested.map(i=>`
+    <div class="artrow">
+      ${i.image_url?`<img src="${IG.esc(i.image_url)}" style="width:64px;height:48px;object-fit:cover;border-radius:7px;flex-shrink:0;background:var(--bg-soft)" onerror="this.style.display='none'">`:''}
+      <div class="ti">
+        <h4>${IG.esc(i.article_title||i.src_title)} ${i.article_status==='published'?'<span class="badge badge-pub">발행</span>':'<span class="badge badge-draft">초안</span>'} <span class="badge badge-ai">${platBadge[i.platform]||'AI재작성'}</span></h4>
+        <div class="sub">원문: ${IG.esc(i.src_title)} · ${IG.esc(i.source_name)} · ${IG.timeAgo(i.created_at)}</div>
+      </div>
+      <div class="acts">${i.article_id?`<button class="btn btn-ghost btn-sm" onclick="editArticle(${i.article_id})">편집</button>
+        ${i.article_status!=='published'?`<button class="btn btn-accent btn-sm" onclick="togglePub(${i.article_id},true);setTimeout(()=>go('sources'),400)">발행</button>`:''}`:''}
+      </div>
+    </div>`).join('')}</div>`;
+}
+function onPlatformChange(){
+  const p=document.getElementById('srcPlatform').value;
+  const url=document.getElementById('srcUrl'), hint=document.getElementById('srcHint');
+  const hasBridge=!!(state.current&&state.current.rsshub_base);
+  const socialPh=hasBridge?'계정명 또는 @계정 (예: celebgram)':'RSS 브릿지 전체 주소 (예: https://rsshub.app/instagram/user/계정)';
+  const socialHint=(plat)=>hasBridge
+    ? `${plat}은 설정된 RSS 브릿지로 연결됩니다. 계정명만 입력하면 됩니다. (언론사 설정에서 RSSHub 베이스 변경 가능)`
+    : `${plat}은 공식 피드가 없어 RSS 브릿지가 필요합니다. 언론사 설정에서 RSSHub 베이스 주소를 저장하면 계정명만으로 등록할 수 있고, 지금은 전체 피드 주소를 직접 넣으세요.`;
+  const naverPh=hasBridge?'블로그 아이디 (예: myblog)':'블로그 아이디 또는 블로그 RSS 주소';
+  const map={
+    rss:['언론사가 제공하는 RSS/피드 주소 (예: https://.../rss)','언론사 RSS/피드 주소를 넣으세요.'],
+    youtube:['채널 ID(UC...로 시작) 또는 채널 URL','유튜브 채널 ID나 채널 URL을 넣으면 새 영상을 감지합니다. 영상의 장면 썸네일이 기사 갤러리로 들어갑니다. 핸들(@이름)로 등록하려면 서버에 YOUTUBE_API_KEY가 필요합니다.'],
+    instagram:[socialPh,socialHint('인스타그램')],
+    tiktok:[socialPh,socialHint('틱톡')],
+    twitter:[socialPh,socialHint('X(트위터)')],
+    naverblog:[naverPh,'네이버 블로그는 블로그 아이디만 넣으면 공식 RSS로 바로 연결됩니다. (RSS 브릿지 설정 시 브릿지 경로 사용)'],
+  };
+  url.placeholder=map[p][0]; hint.textContent=map[p][1];
+}
+async function addSource(btn){
+  const name=document.getElementById('srcName').value.trim();
+  const url=document.getElementById('srcUrl').value.trim();
+  const platform=document.getElementById('srcPlatform').value;
+  const subject=document.getElementById('srcSubject').value.trim();
+  if(!url) return IG.toast(platform==='rss'?'RSS/피드 주소를 입력해 주세요':'채널 ID/핸들 또는 피드 주소를 입력해 주세요',true);
+  btn.disabled=true;
+  try{
+    const r=await IG.api('/api/publications/'+state.current.id+'/sources',{method:'POST',body:{platform,subject_name:subject,name:name||subject||url,feed_url:url,category_id:document.getElementById('srcCat').value||null,tone:document.getElementById('srcTone').value,length:document.getElementById('srcLen').value,auto_publish:document.getElementById('srcAuto').checked,show_source:document.getElementById('srcShowSrc').checked}});
+    if(r.verify&&r.verify.ok) IG.toast('소스 등록 완료 · 연결 확인됨('+r.verify.items+'건 감지)');
+    else if(r.verify&&r.verify.warning) IG.toast('등록됨 · '+r.verify.warning,true);
+    else IG.toast('소스가 등록되었습니다');
+    document.getElementById('srcName').value=''; document.getElementById('srcUrl').value=''; document.getElementById('srcSubject').value='';
+    await loadSources();
+  }catch(e){ IG.toast(e.message,true); }
+  finally{ btn.disabled=false; }
+}
+async function runSource(id,btn){
+  btn.disabled=true; btn.innerHTML='<span class="spin"></span>';
+  try{
+    const {result}=await IG.api('/api/sources/'+id+'/run',{method:'POST'});
+    IG.toast(result.created?`신규 ${result.created}건을 재작성했습니다`:'새 기사가 없습니다 (중복 '+result.skipped+'건)');
+    await loadSources(); await loadStatus(); await loadIngested();
+  }catch(e){ IG.toast(e.message,true); await loadSources(); await loadStatus(); }
+  finally{ btn.disabled=false; btn.textContent='수집'; }
+}
+async function runAllSources(btn){
+  btn.disabled=true; btn.innerHTML='<span class="spin"></span> 수집 중…';
+  try{
+    const {result}=await IG.api('/api/publications/'+state.current.id+'/sources/run-all',{method:'POST'});
+    IG.toast(`소스 ${result.sources}개에서 신규 ${result.totalCreated}건 재작성`+(result.failed?` (실패 ${result.failed})`:''));
+    await loadSources(); await loadStatus(); await loadIngested();
+  }catch(e){ IG.toast(e.message,true); }
+  finally{ btn.disabled=false; btn.textContent='전체 수집 실행'; }
+}
+async function toggleSource(id,active){
+  try{ await IG.api('/api/sources/'+id,{method:'PUT',body:{active}}); await loadSources(); }catch(e){ IG.toast(e.message,true); }
+}
+async function delSource(id){
+  if(!confirm('이 소스를 삭제할까요? 이미 생성된 기사는 유지됩니다.'))return;
+  try{ await IG.api('/api/sources/'+id,{method:'DELETE'}); IG.toast('삭제되었습니다'); await loadSources(); }catch(e){ IG.toast(e.message,true); }
+}
+
+/* ---------- 분석 대시보드 ---------- */
+let analyticsDays=14;
+// 인라인 SVG 라인 차트 (의존성 없음)
+function lineChart(series, opts){
+  opts=opts||{};
+  const W=opts.w||680, H=opts.h||200, P=34;
+  const labels=series.labels||[];
+  const sets=series.sets||[]; // [{name,color,data:[]}]
+  const all=sets.flatMap(s=>s.data);
+  const max=Math.max(1,...all), min=0;
+  const n=labels.length;
+  const x=i=>P+(n<=1?0:(W-P*2)*i/(n-1));
+  const y=v=>H-P-(H-P*2)*(v-min)/(max-min||1);
+  const grid=[0,0.25,0.5,0.75,1].map(t=>{const gy=H-P-(H-P*2)*t;return `<line x1="${P}" y1="${gy}" x2="${W-P}" y2="${gy}" stroke="#eee" stroke-width="1"/><text x="${P-6}" y="${gy+4}" text-anchor="end" font-size="10" fill="#aaa">${Math.round(max*t)}</text>`;}).join('');
+  const paths=sets.map(s=>{
+    if(!s.data.length) return '';
+    const d=s.data.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join(' ');
+    const dots=s.data.map((v,i)=>`<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="2.5" fill="${s.color}"/>`).join('');
+    return `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2"/>${dots}`;
+  }).join('');
+  const xlabels=labels.map((l,i)=>{ if(n>8 && i%Math.ceil(n/8)!==0 && i!==n-1) return ''; return `<text x="${x(i).toFixed(1)}" y="${H-P+14}" text-anchor="middle" font-size="10" fill="#999">${l}</text>`;}).join('');
+  const legend=sets.map((s,i)=>`<g transform="translate(${P+i*110},12)"><rect width="10" height="10" rx="2" fill="${s.color}"/><text x="14" y="9" font-size="11" fill="#555">${s.name}</text></g>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px">${grid}${paths}${xlabels}${legend}</svg>`;
+}
+function barRow(label, value, max, color, sub){
+  const pct=max>0?Math.round(value/max*100):0;
+  return `<div style="margin-bottom:10px">
+    <div class="flex jb" style="font-size:13px;margin-bottom:3px"><span style="font-weight:700">${IG.esc(label)}</span><span class="mono muted">${value.toLocaleString()}${sub?' <span class="tiny">'+sub+'</span>':''}</span></div>
+    <div style="height:8px;background:var(--bg-soft);border-radius:5px;overflow:hidden"><div style="height:100%;width:${pct}%;background:${color};border-radius:5px"></div></div>
+  </div>`;
+}
+async function renderAnalytics(){
+  const m=document.getElementById('mainArea');
+  m.innerHTML=`<div class="page-head jb flex ac"><div><h1>분석</h1><p>어느 소스·기사가 트래픽을 만드는지, 수집·발행 추이를 봅니다.</p></div>
+    <select class="select" style="max-width:120px" id="anDays" onchange="analyticsDays=+this.value;renderAnalytics()">
+      <option value="7" ${analyticsDays===7?'selected':''}>최근 7일</option>
+      <option value="14" ${analyticsDays===14?'selected':''}>최근 14일</option>
+      <option value="30" ${analyticsDays===30?'selected':''}>최근 30일</option>
+    </select></div>
+    <div id="anBody"><div class="center-load">분석 데이터를 불러오는 중…</div></div>`;
+  try{
+    const d=await IG.api('/api/publications/'+state.current.id+'/analytics?days='+analyticsDays);
+    const b=document.getElementById('anBody');
+    // 추이 라벨(일자 MM.DD)
+    const fmtD=s=>{const p=s.split('-');return p[1]+'.'+p[2];};
+    const colDays=d.collectTrend.map(x=>fmtD(x.d));
+    const pubMap={}; d.publishTrend.forEach(x=>pubMap[x.d]=x.published);
+    // 수집추이 + 발행추이를 같은 날짜축으로
+    const allDates=Array.from(new Set([...d.collectTrend.map(x=>x.d),...d.publishTrend.map(x=>x.d)])).sort();
+    const labels=allDates.map(fmtD);
+    const createdMap={}; d.collectTrend.forEach(x=>createdMap[x.d]=x.created);
+    const genData=allDates.map(dt=>createdMap[dt]||0);
+    const pubData=allDates.map(dt=>pubMap[dt]||0);
+    const trendChart=labels.length?lineChart({labels,sets:[
+      {name:'생성(수집)',color:'#3b5bdb',data:genData},
+      {name:'발행',color:'#d7263d',data:pubData},
+    ]}):'<div class="empty-state">추이 데이터가 아직 없습니다.</div>';
+
+    const maxViews=Math.max(1,...d.sourcePerf.map(s=>s.views));
+    const perf=d.sourcePerf.filter(s=>s.articles>0);
+    const perfHtml=perf.length?perf.map(s=>barRow((s.subject_name||s.name)+' ('+({rss:'RSS',youtube:'YT',instagram:'IG',tiktok:'TT',twitter:'X',naverblog:'blog'}[s.platform]||s.platform)+')',s.views,maxViews,'#3b5bdb','뷰 · 기사'+s.articles+' · 평균'+s.avg_views)).join(''):'<div class="empty-state">소스로 생성된 기사가 아직 없습니다.</div>';
+
+    const maxPlat=Math.max(1,...d.byPlatform.map(x=>x.views));
+    const platHtml=d.byPlatform.filter(x=>x.articles>0).map(x=>barRow(({rss:'언론사 RSS',youtube:'유튜브',instagram:'인스타그램',tiktok:'틱톡',twitter:'X(트위터)',naverblog:'네이버 블로그'}[x.platform]||x.platform),x.views,maxPlat,'#2b8a3e','뷰 · '+x.articles+'건')).join('')||'<div class="small muted">데이터 없음</div>';
+
+    const topHtml=d.topArticles.length?`<div class="artlist">${d.topArticles.map((a,i)=>`
+      <div class="artrow"><div class="ti"><h4><span class="mono" style="color:var(--accent);margin-right:8px">${i+1}</span>${IG.esc(a.title)} ${a.source==='ai'?'<span class="badge badge-ai">AI</span>':''}</h4><div class="sub">${a.category||'미분류'} · ${a.views.toLocaleString()} 조회</div></div></div>`).join('')}</div>`:'<div class="empty-state">발행된 기사가 없습니다.</div>';
+
+    b.innerHTML=`
+      <div class="ed-panel" style="margin-bottom:18px"><h4>📈 수집·발행 추이 (${d.days}일)</h4>${trendChart}</div>
+      <div class="editor" style="grid-template-columns:1fr 1fr;align-items:start">
+        <div class="ed-panel"><h4>🏆 소스별 성과 (조회수 순)</h4>${perfHtml}</div>
+        <div class="ed-panel"><h4>📊 플랫폼별 트래픽</h4>${platHtml}
+          <hr class="sep">
+          <h4>유형별 비중</h4>
+          ${d.bySource.map(x=>barRow(x.source==='ai'?'AI 생성':'직접 작성',x.views,Math.max(1,...d.bySource.map(y=>y.views)),x.source==='ai'?'#7048e8':'#868e96','뷰 · '+x.n+'건')).join('')}
+        </div>
+      </div>
+      <div class="ed-panel" style="margin-top:18px"><h4>🔥 많이 본 기사 TOP 10</h4>${topHtml}</div>`;
+  }catch(e){ document.getElementById('anBody').innerHTML='<div class="empty-state">분석을 불러오지 못했습니다: '+IG.esc(e.message)+'</div>'; }
+}
+
+/* ---------- 뉴스레터 ---------- */
+let nlCount=5;
+async function renderNewsletter(){
+  const canEdit=['owner','editor'].includes(state.role);
+  const m=document.getElementById('mainArea');
+  m.innerHTML=`<div class="page-head"><h1>뉴스레터</h1><p>구독자에게 최근 발행 기사를 메일로 보냅니다.</p></div>
+    <div id="nlStatus"><div class="center-load">불러오는 중…</div></div>`;
+  let st;
+  try{ st=await IG.api('/api/publications/'+state.current.id+'/newsletter/status'); }catch(e){ document.getElementById('nlStatus').innerHTML='<div class="empty-state">불러오지 못했습니다.</div>'; return; }
+  const live=st.mail.live;
+  document.getElementById('nlStatus').innerHTML=`
+    <div class="statgrid" style="grid-template-columns:repeat(3,1fr);margin-bottom:18px">
+      <div class="statcard"><b class="mono">${st.subscribers}</b><span>구독자</span></div>
+      <div class="statcard"><b style="font-size:16px;color:${live?'var(--ok)':'var(--warn)'}">${live?'● 연결됨':'● 미설정'}</b><span>메일 발송(SMTP)</span></div>
+      <div class="statcard"><b style="font-size:16px">${live?IG.esc(st.mail.host):'폴백'}</b><span>${live?'발송 서버':'미리보기 저장 모드'}</span></div>
+    </div>
+    ${!live?`<div class="card" style="padding:14px 18px;margin-bottom:18px;border-color:#f3e0c0;background:#fdfaf3"><div class="small"><b>SMTP가 설정되지 않았습니다.</b> 지금 발송하면 실제 메일 대신 미리보기 파일로 저장됩니다. 언론사 설정에서 SMTP 정보를 넣으면 실제 발송됩니다.</div></div>`:''}
+    <div class="editor" style="grid-template-columns:1fr 320px;align-items:start">
+      <div class="ed-panel">
+        <h4>미리보기</h4>
+        <div class="flex gap ac" style="margin-bottom:12px;flex-wrap:wrap">
+          <label class="small" style="font-weight:700">포함 기사</label>
+          <select class="select" id="nlCount" style="max-width:110px" onchange="nlCount=+this.value;loadNlPreview()">
+            ${[3,5,7,10].map(n=>`<option value="${n}" ${n===nlCount?'selected':''}>최근 ${n}건</option>`).join('')}
+          </select>
+          <label class="flex ac gap-sm small" style="font-weight:700;cursor:pointer"><input type="checkbox" id="nlReport" onchange="loadNlPreview()"> 성과 리포트 포함</label>
+          <button class="btn btn-ghost btn-sm" onclick="loadNlPreview()">새로고침</button>
+        </div>
+        <div id="nlPreview" style="border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#f4f4f6"><div class="center-load">미리보기 생성 중…</div></div>
+      </div>
+      <div class="ed-side">
+        <div class="ed-panel">
+          <h4>발송</h4>
+          <div class="field"><label>제목</label><input class="input" id="nlSubject" placeholder="자동 생성"></div>
+          <label class="flex ac gap-sm small" style="font-weight:700;cursor:pointer;margin-bottom:8px"><input type="checkbox" id="nlSendReport"> 성과 리포트 포함</label>
+          <label class="flex ac gap-sm small" style="font-weight:700;cursor:pointer;margin-bottom:10px"><input type="checkbox" id="nlSegment" ${st.segment.subscribers_with_prefs?'':'disabled'}> 관심 분야 맞춤 발송${st.segment.subscribers_with_prefs?'':' (설정 구독자 없음)'}</label>
+          <div class="small muted" style="margin-bottom:12px">구독자 <b>${st.subscribers}</b>명${st.segment.subscribers_with_prefs?` · 관심설정 <b>${st.segment.subscribers_with_prefs}</b>명`:''}에게 발송됩니다.</div>
+          ${canEdit?`<button class="btn btn-accent" style="width:100%" id="nlSendBtn" onclick="sendNewsletter()" ${st.subscribers?'':'disabled'}>${st.subscribers?'지금 발송':'구독자 없음'}</button>`:'<div class="hint">발송은 편집자 이상만 가능합니다.</div>'}
+          ${st.segment.distribution.length?`<div class="hint" style="margin-top:10px">관심 분야: ${st.segment.distribution.map(d=>IG.esc(d.name)+' '+d.n).join(' · ')}</div>`:''}
+        </div>
+        ${canEdit?`<div class="ed-panel">
+          <h4>⏰ 예약 발송</h4>
+          <div class="flex gap-sm" style="margin-bottom:10px">
+            <select class="select" id="schDay">
+              <option value="-1" ${st.schedule.day===-1?'selected':''}>끔</option>
+              <option value="7" ${st.schedule.day===7?'selected':''}>매일</option>
+              ${['일','월','화','수','목','금','토'].map((d,i)=>`<option value="${i}" ${st.schedule.day===i?'selected':''}>매주 ${d}</option>`).join('')}
+            </select>
+            <select class="select" id="schHour" style="max-width:90px">
+              ${Array.from({length:24},(_,h)=>`<option value="${h}" ${st.schedule.hour===h?'selected':''}>${String(h).padStart(2,'0')}시</option>`).join('')}
+            </select>
+          </div>
+          <div class="field"><label>포함 기사 수</label><select class="select" id="schCount">${[3,5,7,10].map(n=>`<option value="${n}" ${st.schedule.count===n?'selected':''}>최근 ${n}건</option>`).join('')}</select></div>
+          <label class="flex ac gap-sm small" style="font-weight:700;cursor:pointer;margin-bottom:6px"><input type="checkbox" id="schReport" ${st.schedule.include_report?'checked':''}> 예약 발송에 성과 리포트 포함</label>
+          <label class="flex ac gap-sm small" style="font-weight:700;cursor:pointer;margin-bottom:10px"><input type="checkbox" id="schSegment" ${st.schedule.segment?'checked':''}> 관심 분야 맞춤 예약 발송</label>
+          <button class="btn btn-ghost" style="width:100%" onclick="saveSchedule(this)">예약 저장</button>
+          <div class="hint">${st.schedule.last_sent?('최근 예약 발송: '+IG.timeAgo(st.schedule.last_sent)):'아직 예약 발송 없음'}</div>
+        </div>
+        <div class="ed-panel">
+          <h4>⚡ 발행 즉시 알림</h4>
+          <label class="flex ac gap-sm" style="font-weight:700;font-size:14px;cursor:pointer"><input type="checkbox" id="instNotify" ${st.instant_notify?'checked':''} onchange="saveInstant(this.checked)"> 기사 발행 시 구독자에게 즉시 메일</label>
+          <div class="hint">켜면 기사가 발행될 때마다(수집 자동발행 포함) 구독자에게 단일 기사 알림이 나갑니다.</div>
+        </div>`:''}
+        <div class="ed-panel">
+          <h4>발송 이력</h4>
+          <div id="nlHistory"><div class="small muted">불러오는 중…</div></div>
+        </div>
+      </div>
+    </div>`;
+  loadNlPreview();
+  loadNlHistory();
+}
+async function loadNlPreview(){
+  const w=document.getElementById('nlPreview'); if(!w)return;
+  try{
+    const rep=document.getElementById('nlReport')&&document.getElementById('nlReport').checked?'&report=1':'';
+    const d=await IG.api('/api/publications/'+state.current.id+'/newsletter/preview?count='+nlCount+rep);
+    const sub=document.getElementById('nlSubject');
+    if(sub&&!sub.value) sub.placeholder=d.subject;
+    w.innerHTML=`<iframe srcdoc="${d.html.replace(/"/g,'&quot;')}" style="width:100%;height:520px;border:none" title="뉴스레터 미리보기"></iframe>`;
+  }catch(e){ w.innerHTML='<div class="empty-state">미리보기 실패: '+IG.esc(e.message)+'</div>'; }
+}
+async function loadNlHistory(){
+  const w=document.getElementById('nlHistory'); if(!w)return;
+  try{
+    const {newsletters}=await IG.api('/api/publications/'+state.current.id+'/newsletter/history');
+    if(!newsletters.length){ w.innerHTML='<div class="small muted">아직 발송 이력이 없습니다.</div>'; return; }
+    w.innerHTML=newsletters.map(n=>`<div style="padding:9px 0;border-bottom:1px solid var(--line-soft)">
+      <div class="small" style="font-weight:700">${IG.esc(n.subject)}</div>
+      <div class="tiny muted">${n.via==='smtp'?'발송 '+n.sent+'/'+n.recipients:'미리보기 저장('+n.recipients+')'} · ${n.failed?('실패 '+n.failed+' · '):''}${IG.timeAgo(n.created_at)}</div>
+    </div>`).join('');
+  }catch(e){ w.innerHTML='<div class="small muted">불러오지 못했습니다.</div>'; }
+}
+async function saveSchedule(btn){
+  btn.disabled=true;
+  try{
+    await IG.api('/api/publications/'+state.current.id,{method:'PUT',body:{nl_schedule_day:+document.getElementById('schDay').value,nl_schedule_hour:+document.getElementById('schHour').value,nl_schedule_count:+document.getElementById('schCount').value,nl_include_report:document.getElementById('schReport').checked?1:0,nl_segment:document.getElementById('schSegment').checked?1:0}});
+    const day=+document.getElementById('schDay').value;
+    IG.toast(day===-1?'예약 발송을 껐습니다':'예약이 저장되었습니다');
+  }catch(e){ IG.toast(e.message,true); }
+  finally{ btn.disabled=false; }
+}
+async function saveInstant(on){
+  try{ await IG.api('/api/publications/'+state.current.id,{method:'PUT',body:{instant_notify:on?1:0}}); IG.toast(on?'발행 즉시 알림 켜짐':'발행 즉시 알림 꺼짐'); }
+  catch(e){ IG.toast(e.message,true); }
+}
+async function sendNewsletter(){
+  const btn=document.getElementById('nlSendBtn'); if(!btn)return;
+  if(!confirm('구독자 전체에게 뉴스레터를 발송할까요?'))return;
+  btn.disabled=true; btn.innerHTML='<span class="spin"></span> 발송 중…';
+  try{
+    const subject=document.getElementById('nlSubject').value.trim();
+    const include_report=document.getElementById('nlSendReport').checked;
+    const segment=document.getElementById('nlSegment').checked;
+    const {result}=await IG.api('/api/publications/'+state.current.id+'/newsletter/send',{method:'POST',body:{count:nlCount,subject:subject||undefined,include_report,segment}});
+    if(result.via==='smtp') IG.toast(`발송 완료: ${result.sent}명 성공${result.failed?(', '+result.failed+'명 실패'):''}${segment?' (맞춤 발송)':''}`);
+    else IG.toast(`SMTP 미설정 — ${result.recipients}명분 미리보기로 저장되었습니다`);
+    loadNlHistory();
+  }catch(e){ IG.toast(e.message,true); }
+  finally{ btn.disabled=false; btn.textContent='지금 발송'; }
+}
+
+/* ---------- 카드뉴스 영상 ---------- */
+async function renderVideo(){
+  const canEdit=['owner','editor'].includes(state.role);
+  const m=document.getElementById('mainArea');
+  m.innerHTML=`<div class="page-head"><h1>카드뉴스 영상</h1><p>발행 기사를 세로 카드뉴스 영상(쇼츠 규격)으로 만들어 유튜브 등에 올립니다.</p></div>
+    <div id="vidStatus"><div class="center-load">불러오는 중…</div></div>`;
+  let st;
+  try{ st=await IG.api('/api/publications/'+state.current.id+'/video/status'); }catch(e){ document.getElementById('vidStatus').innerHTML='<div class="empty-state">불러오지 못했습니다.</div>'; return; }
+  // 발행 기사 목록
+  let arts=[];
+  try{ arts=(await IG.api('/api/publications/'+state.current.id+'/articles')).articles.filter(a=>a.status==='published'); }catch{}
+  const opts=arts.map(a=>`<option value="${a.id}">${IG.esc(a.title)}</option>`).join('')||'<option value="">발행 기사 없음</option>';
+  window.VIDST=st;
+  const T=st.templates||{formats:[],styles:[]};
+  const fmtOpts=T.formats.map(f=>`<option value="${f.key}" ${st.video_format===f.key?'selected':''}>${IG.esc(f.label)}</option>`).join('');
+  const styleOpts=T.styles.map(s=>`<option value="${s.key}" ${st.video_style===s.key?'selected':''}>${IG.esc(s.label)}</option>`).join('');
+  const autoPlats=(state.current.auto_platforms||'youtube').split(',').map(s=>s.trim());
+  const platRow=(key,label,on)=>`<label class="flex gap-sm" style="align-items:center;margin-bottom:8px;cursor:pointer"><input type="checkbox" class="avPlat" value="${key}" ${autoPlats.includes(key)?'checked':''} ${on?'':'disabled'}> <span>${label} ${on?'':'<span class="tiny muted">(연동 필요)</span>'}</span></label>`;
+  document.getElementById('vidStatus').innerHTML=`
+    <div class="statgrid" style="grid-template-columns:repeat(4,1fr);margin-bottom:18px">
+      <div class="statcard"><b style="font-size:15px;color:${st.engine?'var(--ok)':'var(--warn)'}">${st.engine?'● 가능':'● 불가'}</b><span>영상 엔진</span></div>
+      <div class="statcard"><b style="font-size:15px;color:${st.youtube?'var(--ok)':'var(--warn)'}">${st.youtube?'● 연동':'● 미설정'}</b><span>유튜브</span></div>
+      <div class="statcard"><b style="font-size:15px;color:${st.instagram?'var(--ok)':'var(--warn)'}">${st.instagram?'● 연동':'● 미설정'}</b><span>인스타그램</span></div>
+      <div class="statcard"><b style="font-size:15px;color:${st.tiktok?'var(--ok)':'var(--warn)'}">${st.tiktok?'● 연동':'● 미설정'}</b><span>틱톡</span></div>
+    </div>
+    ${canEdit?`<div class="card" style="padding:20px;margin-bottom:18px">
+      <h4 style="font-weight:800;margin-bottom:12px">새 카드뉴스 영상</h4>
+      <div class="field"><select class="select" id="vidArt">${opts}</select></div>
+      <div class="flex gap" style="flex-wrap:wrap">
+        <div class="field" style="flex:1;min-width:180px"><label>규격(템플릿)</label><select class="select" id="vidFmt">${fmtOpts}</select></div>
+        <div class="field" style="flex:1;min-width:140px"><label>스타일</label><select class="select" id="vidStyle">${styleOpts}</select></div>
+        <div class="field" style="min-width:120px;display:flex;align-items:flex-end"><button class="btn btn-accent" id="vidGenBtn" onclick="genVideo(this)" ${arts.length?'':'disabled'} style="width:100%">영상 생성</button></div>
+      </div>
+      <div class="hint">규격: 세로(쇼츠·릴스·틱톡)·정사각(피드)·가로(유튜브). 폰트는 언론사 설정의 영상 폰트를 따릅니다.</div>
+    </div>`:''}
+    ${canEdit?`<div class="card" style="padding:20px;margin-bottom:18px">
+      <h4 style="font-weight:800;margin-bottom:4px">영상 스타일 · 배경음악</h4>
+      <div class="hint" style="margin-bottom:14px">여기서 정한 기본 규격·스타일·전환·음악은 발행 시 자동 생성과, 위에서 규격을 바꾸지 않은 수동 생성에 적용됩니다.</div>
+      <div class="flex gap" style="flex-wrap:wrap;margin-bottom:12px">
+        <div class="field" style="flex:1;min-width:180px"><label>기본 규격</label><select class="select" id="vDefFmt">${fmtOpts}</select></div>
+        <div class="field" style="flex:1;min-width:140px"><label>기본 스타일</label><select class="select" id="vDefStyle">${styleOpts}</select></div>
+      </div>
+      <label class="flex gap-sm" style="align-items:center;margin-bottom:12px;cursor:pointer"><input type="checkbox" id="vTrans" ${st.transition?'checked':''}> <span>카드 간 부드러운 전환(크로스페이드)</span></label>
+      <div class="field"><label>배경음악 ${st.bgm&&st.bgm.set?`— 현재: <b>${IG.esc(st.bgm.name||'설정됨')}</b>`:'<span class="tiny muted">(없음)</span>'}</label>
+        <div class="flex gap-sm"><input type="file" id="vBgmFile" accept="audio/*" style="flex:1">
+          <button class="btn btn-ghost btn-sm" onclick="uploadBgm(this)">업로드</button>
+          ${st.bgm&&st.bgm.set?`<button class="btn btn-ghost btn-sm" onclick="removeBgm()">제거</button>`:''}</div></div>
+      <div class="field"><label>배경음악 볼륨: <b id="vBgmVolLabel">${st.bgm?st.bgm.volume:35}</b></label>
+        <input type="range" min="0" max="100" id="vBgmVol" value="${st.bgm?st.bgm.volume:35}" style="width:100%" oninput="document.getElementById('vBgmVolLabel').textContent=this.value"></div>
+      <button class="btn btn-primary" style="margin-top:8px" onclick="saveVideoStyle(this)">스타일 저장</button>
+    </div>`:''}
+    ${canEdit?`<div class="card" style="padding:20px;margin-bottom:18px">
+      <h4 style="font-weight:800;margin-bottom:4px">발행 시 자동 파이프라인</h4>
+      <div class="hint" style="margin-bottom:14px">기사를 발행하면 영상을 자동으로 만들고, 선택한 플랫폼에 업로드까지 예약합니다.</div>
+      <label class="flex gap-sm" style="align-items:center;margin-bottom:12px;cursor:pointer"><input type="checkbox" id="avOn" ${st.auto&&st.auto.on?'checked':''}> <span>발행 시 영상 자동 생성</span></label>
+      <div style="margin:4px 0 10px"><div class="tiny muted" style="margin-bottom:6px">자동 업로드 대상 플랫폼</div>
+        ${platRow('youtube','유튜브',st.youtube)}${platRow('instagram','인스타그램 릴스',st.instagram)}${platRow('tiktok','틱톡',st.tiktok)}</div>
+      <div class="flex gap" style="flex-wrap:wrap">
+        <div class="field" style="flex:1;min-width:160px"><label>공개 범위</label>
+          <select class="select" id="avPriv">
+            <option value="private" ${st.auto&&st.auto.privacy==='private'?'selected':''}>비공개(private)</option>
+            <option value="unlisted" ${st.auto&&st.auto.privacy==='unlisted'?'selected':''}>일부공개(unlisted)</option>
+            <option value="public" ${st.auto&&st.auto.privacy==='public'?'selected':''}>공개(public)</option>
+          </select></div>
+        <div class="field" style="flex:1;min-width:160px"><label>업로드 지연(분)</label>
+          <input class="input" type="number" min="0" max="1440" id="avDelay" value="${st.auto?st.auto.delay_min:0}"></div>
+      </div>
+      <div class="hint">지연 0이면 생성 직후 업로드 큐에 올라가고, 값을 주면 그만큼 뒤에(검수 시간) 올라갑니다. 인스타는 공개 지면 주소(설정)가 있어야 합니다.</div>
+      <button class="btn btn-primary" style="margin-top:12px" onclick="saveAutoVideo(this)">자동 설정 저장</button>
+    </div>`:''}
+    <div class="page-head" style="margin-top:6px"><h1 style="font-size:19px">생성된 영상</h1></div>
+    <div id="vidList"><div class="center-load">불러오는 중…</div></div>`;
+  loadVideos();
+}
+async function uploadBgm(btn){
+  const f=document.getElementById('vBgmFile').files[0];
+  if(!f)return IG.toast('음악 파일을 선택해 주세요',true);
+  if(f.size>25*1024*1024)return IG.toast('파일이 너무 큽니다(최대 25MB)',true);
+  btn.disabled=true; btn.textContent='업로드 중…';
+  try{
+    const buf=await f.arrayBuffer();
+    await fetch('/api/publications/'+state.current.id+'/bgm?name='+encodeURIComponent(f.name),{method:'POST',headers:{authorization:'Bearer '+IG.getToken(),'content-type':f.type||'audio/mpeg'},body:buf})
+      .then(r=>{if(!r.ok)return r.json().then(j=>{throw new Error(j.error||'업로드 실패')})});
+    IG.toast('배경음악이 업로드되었습니다'); renderVideo();
+  }catch(e){ IG.toast(e.message,true); btn.disabled=false; btn.textContent='업로드'; }
+}
+async function removeBgm(){
+  if(!confirm('배경음악을 제거할까요?'))return;
+  try{ await IG.api('/api/publications/'+state.current.id+'/bgm',{method:'DELETE'}); IG.toast('제거되었습니다'); renderVideo(); }
+  catch(e){ IG.toast(e.message,true); }
+}
+async function saveVideoStyle(btn){
+  const body={ video_transition: document.getElementById('vTrans').checked?1:0,
+    bgm_volume: Math.max(0,Math.min(100,parseInt(document.getElementById('vBgmVol').value,10)||35)),
+    video_format: document.getElementById('vDefFmt').value,
+    video_style: document.getElementById('vDefStyle').value };
+  btn.disabled=true;
+  try{ await IG.api('/api/publications/'+state.current.id,{method:'PUT',body}); state.current=Object.assign(state.current,body); IG.toast('영상 기본값이 저장되었습니다'); }
+  catch(e){ IG.toast(e.message,true); }
+  finally{ btn.disabled=false; }
+}
+async function saveAutoVideo(btn){
+  const plats=[...document.querySelectorAll('.avPlat:checked')].map(x=>x.value);
+  const body={ auto_video: document.getElementById('avOn').checked?1:0,
+    auto_video_upload: plats.length?1:0,
+    auto_platforms: plats.join(','),
+    auto_video_privacy: document.getElementById('avPriv').value,
+    auto_video_delay_min: Math.max(0,Math.min(1440, parseInt(document.getElementById('avDelay').value,10)||0)) };
+  btn.disabled=true;
+  try{ await IG.api('/api/publications/'+state.current.id,{method:'PUT',body}); state.current.auto_platforms=body.auto_platforms; IG.toast('자동 파이프라인 설정이 저장되었습니다'); }
+  catch(e){ IG.toast(e.message,true); }
+  finally{ btn.disabled=false; }
+}
+async function loadVideos(){
+  const w=document.getElementById('vidList'); if(!w)return;
+  try{
+    const {videos}=await IG.api('/api/publications/'+state.current.id+'/videos');
+    if(!videos.length){ w.innerHTML='<div class="empty-state">아직 생성된 영상이 없습니다.</div>'; return; }
+    const canEdit=['owner','editor'].includes(state.role);
+    const t=IG.getToken();
+    const st=window.VIDST||{};
+    const anyPlat=st.youtube||st.instagram||st.tiktok;
+    const chip=(txt,color)=>`<span style="display:inline-block;background:${color};color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:5px;margin:0 4px 4px 0">${txt}</span>`;
+    const platBadges=(v)=>{
+      let h='';
+      if(v.yt_url)h+=`<a href="${IG.esc(v.yt_url)}" target="_blank" style="text-decoration:none">${chip('YouTube ✓','#c4302b')}</a>`;
+      if(v.ig_media_id)h+=(v.ig_status==='published'?chip('Instagram ✓','#C13584'):chip('Instagram …','#C13584'));
+      if(v.tiktok_publish_id)h+=(v.tiktok_status==='PUBLISH_COMPLETE'?chip('TikTok ✓','#000'):chip('TikTok …','#000'));
+      return h;
+    };
+    const statusLine=(v)=>{
+      const s=v.upload_status;
+      if(s==='scheduled')return '· <span style="color:var(--accent)">업로드 예약 '+(v.scheduled_at?IG.esc(new Date(v.scheduled_at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})):'')+'</span>';
+      if(s==='uploading')return '· <span style="color:var(--accent)">업로드 중…</span>';
+      if(s==='failed')return '· <span style="color:var(--warn)" title="'+IG.esc(v.error||'')+'">업로드 실패</span>';
+      return '';
+    };
+    w.innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px">${videos.map(v=>`
+      <div class="card" style="overflow:hidden">
+        <div style="position:relative;background:#000">
+          <video src="/api/videos/${v.id}/file?token=${t}" style="width:100%;aspect-ratio:${v.w||1080}/${v.h||1920};max-height:420px;object-fit:contain;background:#000;display:block" controls preload="metadata"></video>
+          ${v.auto?'<span style="position:absolute;top:8px;left:8px;background:rgba(20,20,22,.82);color:#fff;font-size:10px;font-weight:800;padding:3px 7px;border-radius:5px">AUTO</span>':''}
+          <span style="position:absolute;top:8px;right:8px;background:rgba(20,20,22,.82);color:#fff;font-size:10px;font-weight:700;padding:3px 7px;border-radius:5px">${v.w===v.h?'1:1':v.w>v.h?'16:9':'9:16'}</span>
+        </div>
+        <div style="padding:12px 14px">
+          <div style="font-weight:700;font-size:13.5px;line-height:1.35;height:38px;overflow:hidden">${IG.esc(v.title)}</div>
+          <div class="tiny muted" style="margin:6px 0 8px">${v.cards}장 · ${v.duration}초 · ${(v.size/1024/1024).toFixed(1)}MB ${statusLine(v)}</div>
+          <div style="margin-bottom:8px;min-height:4px">${platBadges(v)}</div>
+          <div class="flex gap-sm">
+            <a class="btn btn-ghost btn-sm" href="/api/videos/${v.id}/file?token=${t}&download=1" style="flex:1">다운로드</a>
+            ${v.upload_status==='scheduled'?(canEdit?`<button class="btn btn-ghost btn-sm" onclick="cancelSchedule(${v.id})" style="flex:1">예약 취소</button>`:'')
+              :(canEdit&&anyPlat?`<button class="btn btn-accent btn-sm" onclick="uploadPlatforms(${v.id},this)" style="flex:1">업로드</button>`:'')}
+          </div>
+          ${canEdit&&anyPlat&&v.upload_status!=='scheduled'?`<button class="btn btn-ghost btn-sm" style="width:100%;margin-top:6px" onclick="schedulePlatforms(${v.id})">예약 업로드…</button>`:''}
+          ${canEdit?`<button class="btn btn-ghost btn-sm" style="width:100%;margin-top:6px" onclick="delVideo(${v.id})">삭제</button>`:''}
+        </div>
+      </div>`).join('')}</div>`;
+  }catch(e){ w.innerHTML='<div class="empty-state">목록을 불러오지 못했습니다.</div>'; }
+}
+// 현재 연동된 플랫폼 목록
+function configuredPlatforms(){ const s=window.VIDST||{}; return ['youtube','instagram','tiktok'].filter(p=>s[p]); }
+const PLAT_LABEL={youtube:'유튜브',instagram:'인스타그램',tiktok:'틱톡'};
+async function genVideo(btn){
+  const aid=document.getElementById('vidArt').value; if(!aid)return IG.toast('기사를 선택해 주세요',true);
+  const format=document.getElementById('vidFmt')?.value, style=document.getElementById('vidStyle')?.value;
+  btn.disabled=true; btn.innerHTML='<span class="spin"></span> 생성 중…';
+  try{
+    const {video}=await IG.api('/api/publications/'+state.current.id+'/video/generate',{method:'POST',body:{article_id:+aid,format,style}});
+    IG.toast(`영상 생성 완료 (${video.w}×${video.h} · ${video.cards}장 · ${video.duration}초)`);
+    loadVideos();
+  }catch(e){ IG.toast(e.message,true); }
+  finally{ btn.disabled=false; btn.textContent='영상 생성'; }
+}
+async function uploadPlatforms(id,btn){
+  const plats=configuredPlatforms();
+  if(!plats.length)return IG.toast('연동된 플랫폼이 없습니다. 설정에서 먼저 연동해 주세요.',true);
+  if(!confirm(plats.map(p=>PLAT_LABEL[p]).join(', ')+'에 업로드할까요? (공개 범위는 자동 파이프라인 설정을 따릅니다)'))return;
+  btn.disabled=true; btn.innerHTML='<span class="spin"></span> 업로드 중…';
+  try{
+    const {result}=await IG.api('/api/videos/'+id+'/upload',{method:'POST',body:{platforms:plats}});
+    const ok=(result.results||[]).filter(r=>r.ok).map(r=>PLAT_LABEL[r.platform]);
+    const fail=(result.results||[]).filter(r=>!r.ok).map(r=>PLAT_LABEL[r.platform]+'('+r.error+')');
+    IG.toast((ok.length?'성공: '+ok.join(', '):'')+(fail.length?' / 실패: '+fail.join(', '):''), fail.length&&!ok.length);
+    loadVideos();
+  }catch(e){ IG.toast(e.message,true); btn.disabled=false; btn.textContent='업로드'; }
+}
+async function schedulePlatforms(id){
+  const plats=configuredPlatforms();
+  if(!plats.length)return IG.toast('연동된 플랫폼이 없습니다.',true);
+  const v=prompt(plats.map(p=>PLAT_LABEL[p]).join(', ')+' 업로드를 몇 분 뒤에 할까요? (분 단위, 예: 60)','60');
+  if(v===null)return;
+  const min=Math.max(0,parseInt(v,10)||0);
+  try{ const {result}=await IG.api('/api/videos/'+id+'/upload',{method:'POST',body:{platforms:plats,delay_min:min}});
+    IG.toast('업로드 예약됨 ('+new Date(result.scheduled_at).toLocaleString('ko-KR')+')'); loadVideos(); }
+  catch(e){ IG.toast(e.message,true); }
+}
+async function cancelSchedule(id){
+  if(!confirm('예약된 업로드를 취소할까요?'))return;
+  try{ await IG.api('/api/videos/'+id+'/cancel-schedule',{method:'POST'}); IG.toast('예약이 취소되었습니다'); loadVideos(); }
+  catch(e){ IG.toast(e.message,true); }
+}
+async function delVideo(id){
+  if(!confirm('이 영상을 삭제할까요?'))return;
+  try{ await IG.api('/api/videos/'+id,{method:'DELETE'}); IG.toast('삭제되었습니다'); loadVideos(); }
+  catch(e){ IG.toast(e.message,true); }
+}
+
+/* ---------- 카테고리 ---------- */
+function renderCategories(){
+  const m=document.getElementById('mainArea');
+  m.innerHTML=`<div class="page-head"><h1>카테고리</h1><p>공개 지면의 섹션을 구성합니다.</p></div>
+    <div class="card" style="padding:22px">
+      <div id="catChips" style="margin-bottom:16px"></div>
+      <div class="flex gap"><input class="input" id="newCat" placeholder="새 카테고리 이름" style="max-width:260px" onkeydown="if(event.key==='Enter')addCat()"><button class="btn btn-primary" onclick="addCat()">추가</button></div>
+    </div>`;
+  paintCats();
+}
+function paintCats(){
+  const canEdit=['owner','editor'].includes(state.role);
+  document.getElementById('catChips').innerHTML=state.categories.map(c=>`<span class="catchip">${IG.esc(c.name)} ${canEdit?`<button onclick="delCat(${c.id})">×</button>`:''}</span>`).join('')||'<span class="muted small">카테고리가 없습니다.</span>';
+}
+async function addCat(){
+  const name=document.getElementById('newCat').value.trim(); if(!name)return;
+  try{ const r=await IG.api('/api/publications/'+state.current.id+'/categories',{method:'POST',body:{name}}); state.categories=r.categories; document.getElementById('newCat').value=''; paintCats(); IG.toast('추가되었습니다'); }
+  catch(e){ IG.toast(e.message,true); }
+}
+async function delCat(id){
+  if(!confirm('이 카테고리를 삭제할까요? 해당 기사는 미분류로 바뀝니다.'))return;
+  try{ await IG.api('/api/categories/'+id,{method:'DELETE'}); state.categories=state.categories.filter(c=>c.id!==id); paintCats(); IG.toast('삭제되었습니다'); }
+  catch(e){ IG.toast(e.message,true); }
+}
+
+/* ---------- 필진 ---------- */
+async function renderMembers(){
+  const m=document.getElementById('mainArea');
+  m.innerHTML=`<div class="page-head"><h1>필진 · 편집국</h1><p>발행인·편집자·기자 권한으로 함께 운영합니다.</p></div>
+    <div class="card" style="padding:22px;margin-bottom:18px"><div id="memberList"><div class="center-load">불러오는 중…</div></div></div>
+    ${state.role==='owner'?`<div class="card" style="padding:22px">
+      <h4 style="font-weight:800;margin-bottom:12px">필진 초대</h4>
+      <div class="flex gap"><input class="input" id="invEmail" placeholder="가입된 사용자 이메일" style="flex:1"><select class="select" id="invRole" style="max-width:130px"><option value="reporter">기자</option><option value="editor">편집자</option></select><button class="btn btn-primary" onclick="invite()">초대</button></div>
+      <div class="hint">상대가 먼저 igPress에 회원가입되어 있어야 합니다.</div>
+    </div>`:''}`;
+  try{
+    const {members}=await IG.api('/api/publications/'+state.current.id+'/members');
+    document.getElementById('memberList').innerHTML=members.map(mb=>`
+      <div class="memberrow"><div><strong>${IG.esc(mb.name)}</strong> <span class="small muted">${IG.esc(mb.email)}</span></div>
+      <span class="role-pill role-${mb.role}">${mb.role==='owner'?'발행인':mb.role==='editor'?'편집자':'기자'}</span></div>`).join('');
+  }catch(e){ document.getElementById('memberList').innerHTML='<div class="muted small">불러오지 못했습니다.</div>'; }
+}
+async function invite(){
+  const email=document.getElementById('invEmail').value.trim(), role=document.getElementById('invRole').value;
+  if(!email) return IG.toast('이메일을 입력해 주세요',true);
+  try{ await IG.api('/api/publications/'+state.current.id+'/members',{method:'POST',body:{email,role}}); IG.toast('초대되었습니다'); renderMembers(); }
+  catch(e){ IG.toast(e.message,true); }
+}
+
+/* ---------- 설정 ---------- */
+async function renderSettings(){
+  const canEdit=['owner','editor'].includes(state.role);
+  const p=state.current;
+  let F={video:[],web:[]}; try{ F=await IG.api('/api/fonts'); }catch(e){}
+  const vfOpts=F.video.map(f=>`<option value="${f.key}" ${(p.video_font||'noto')===f.key?'selected':''}>${IG.esc(f.label)}${f.guaranteed?'':' (서버 폰트 설치 시)'}</option>`).join('');
+  const wfOpts=F.web.map(f=>`<option value="${f.key}" ${(p.web_font||'pretendard')===f.key?'selected':''}>${IG.esc(f.label)}</option>`).join('');
+  const m=document.getElementById('mainArea');
+  m.innerHTML=`<div class="page-head"><h1>언론사 설정</h1></div>
+    <div class="card" style="padding:24px;max-width:620px">
+      <div class="field"><label>언론사 이름</label><input class="input" id="sName" value="${IG.esc(p.name)}" ${canEdit?'':'disabled'}></div>
+      <div class="field"><label>슬로건</label><input class="input" id="sTag" value="${IG.esc(p.tagline)}" ${canEdit?'':'disabled'}></div>
+      <div class="field"><label>소개</label><textarea class="textarea" id="sDesc" ${canEdit?'':'disabled'}>${IG.esc(p.description)}</textarea></div>
+      <div class="flex gap">
+        <div class="field"><label>브랜드 색</label><input type="color" class="input" id="sBrand" value="${p.brand_color}" style="height:46px" ${canEdit?'':'disabled'}></div>
+        <div class="field"><label>포인트 색</label><input type="color" class="input" id="sAccent" value="${p.accent_color}" style="height:46px" ${canEdit?'':'disabled'}></div>
+        <div class="field" style="flex:1"><label>발행인</label><input class="input" id="sPublisher" value="${IG.esc(p.publisher)}" ${canEdit?'':'disabled'}></div>
+      </div>
+      <hr class="sep">
+      <h4 style="font-weight:800;margin-bottom:14px">폰트 (고딕 계열)</h4>
+      <div class="flex gap">
+        <div class="field" style="flex:1"><label>영상 폰트 (카드뉴스)</label><select class="select" id="sVideoFont" ${canEdit?'':'disabled'}>${vfOpts}</select></div>
+        <div class="field" style="flex:1"><label>지면·메일 폰트</label><select class="select" id="sWebFont" ${canEdit?'':'disabled'}>${wfOpts}</select></div>
+      </div>
+      <div class="hint">모든 폰트는 고딕(산세리프)입니다. 영상 폰트는 Pretendard·노토가 기본 제공되며, 지면·메일 폰트는 방문자 브라우저가 자동으로 받아 표시합니다.</div>
+      <hr class="sep">
+      <h4 style="font-weight:800;margin-bottom:14px">광고 수익화</h4>
+      <label class="flex ac gap-sm" style="font-weight:700;margin-bottom:12px;cursor:pointer"><input type="checkbox" id="sAds" ${p.ads_enabled?'checked':''} ${canEdit?'':'disabled'}> 공개 지면에 광고 표시</label>
+      <div class="field"><label>광고 클라이언트 ID (예: ca-pub-xxxx)</label><input class="input" id="sAdClient" value="${IG.esc(p.ad_client)}" placeholder="AdSense 게시자 ID" ${canEdit?'':'disabled'}></div>
+      <div class="field"><label>광고 슬롯 ID</label><input class="input" id="sAdSlot" value="${IG.esc(p.ad_slot)}" placeholder="슬롯 번호" ${canEdit?'':'disabled'}></div>
+      <div class="hint">값을 비워 두면 지면에 광고 자리(플레이스홀더)만 표시됩니다.</div>
+      <hr class="sep">
+      <h4 style="font-weight:800;margin-bottom:14px">소셜 모니터링 · RSS 브릿지</h4>
+      <div class="field"><label>RSSHub 베이스 주소</label><input class="input" id="sRsshub" value="${IG.esc(p.rsshub_base||'')}" placeholder="예: https://rsshub.app" ${canEdit?'':'disabled'}></div>
+      <div class="hint">이 주소를 저장하면 소스 모니터링에서 인스타그램·틱톡·X를 계정명만으로 등록할 수 있습니다. 공개 RSSHub(rsshub.app) 또는 직접 운영하는 인스턴스 주소를 넣으세요.</div>
+      <div class="field" style="margin-top:14px"><label>실패 알림 웹훅 (Slack / Discord)</label><input class="input" id="sWebhook" value="${IG.esc(p.webhook_url||'')}" placeholder="https://hooks.slack.com/... 또는 Discord 웹훅 URL" ${canEdit?'':'disabled'}></div>
+      <div class="hint">소스 수집이 연속 실패하면 이 웹훅으로 알림을 보냅니다. Slack 수신 웹훅, Discord 웹훅 모두 지원합니다.</div>
+      <hr class="sep">
+      <h4 style="font-weight:800;margin-bottom:14px">뉴스레터 메일 발송 (SMTP)</h4>
+      <div class="flex gap">
+        <div class="field" style="flex:2"><label>SMTP 호스트</label><input class="input" id="sSmtpHost" value="${IG.esc(p.smtp_host||'')}" placeholder="smtp.gmail.com" ${canEdit?'':'disabled'}></div>
+        <div class="field" style="flex:1"><label>포트</label><input class="input" id="sSmtpPort" value="${p.smtp_port||587}" placeholder="587" ${canEdit?'':'disabled'}></div>
+      </div>
+      <div class="flex gap">
+        <div class="field" style="flex:1"><label>계정(사용자)</label><input class="input" id="sSmtpUser" value="${IG.esc(p.smtp_user||'')}" placeholder="you@gmail.com" ${canEdit?'':'disabled'}></div>
+        <div class="field" style="flex:1"><label>비밀번호 / 앱 비밀번호</label><input class="input" type="password" id="sSmtpPass" placeholder="${p.smtp_pass_set?'설정됨 (변경 시 입력)':'앱 비밀번호'}" ${canEdit?'':'disabled'}></div>
+      </div>
+      <div class="field"><label>발신자 표기</label><input class="input" id="sSmtpFrom" value="${IG.esc(p.smtp_from||'')}" placeholder="${IG.esc(p.name)} <you@gmail.com>" ${canEdit?'':'disabled'}></div>
+      <div class="field"><label>공개 지면 주소 (메일 링크용)</label><input class="input" id="sSiteUrl" value="${IG.esc(p.site_url||'')}" placeholder="https://news.example.com (비우면 자동)" ${canEdit?'':'disabled'}></div>
+      <div class="hint">Gmail은 2단계 인증 후 "앱 비밀번호"를 발급해 넣으세요. 비우면 뉴스레터는 실제 발송 대신 미리보기로 저장됩니다.</div>
+      <hr class="sep">
+      <h4 style="font-weight:800;margin-bottom:14px">유튜브 자동 업로드 (카드뉴스 영상)</h4>
+      <div class="field"><label>OAuth 클라이언트 ID</label><input class="input" id="sYtId" value="${IG.esc(p.yt_client_id||'')}" placeholder="xxxxx.apps.googleusercontent.com" ${canEdit?'':'disabled'}></div>
+      <div class="flex gap">
+        <div class="field" style="flex:1"><label>클라이언트 시크릿</label><input class="input" type="password" id="sYtSecret" placeholder="${p.yt_secret_set?'설정됨 (변경 시 입력)':'client secret'}" ${canEdit?'':'disabled'}></div>
+        <div class="field" style="flex:1"><label>리프레시 토큰</label><input class="input" type="password" id="sYtToken" placeholder="${p.yt_token_set?'설정됨 (변경 시 입력)':'refresh token'}" ${canEdit?'':'disabled'}></div>
+      </div>
+      <div class="hint">Google Cloud에서 YouTube Data API v3를 켜고 OAuth 클라이언트를 만든 뒤, 채널 동의로 받은 리프레시 토큰을 넣으면 영상 탭에서 버튼 한 번으로 업로드됩니다. 비우면 영상은 다운로드해 직접 올립니다.</div>
+      <hr class="sep">
+      <h4 style="font-weight:800;margin-bottom:14px">인스타그램 릴스 업로드</h4>
+      <div class="flex gap">
+        <div class="field" style="flex:1"><label>인스타 비즈니스 계정 ID</label><input class="input" id="sIgUser" value="${IG.esc(p.ig_user_id||'')}" placeholder="17841xxxxxxxxxxx" ${canEdit?'':'disabled'}></div>
+        <div class="field" style="flex:1"><label>액세스 토큰(장기)</label><input class="input" type="password" id="sIgToken" placeholder="${p.ig_token_set?'설정됨 (변경 시 입력)':'EAAG... 장기 토큰'}" ${canEdit?'':'disabled'}></div>
+      </div>
+      <div class="hint">인스타 "비즈니스/크리에이터" 계정 + 연결된 페이스북 페이지, Meta 앱에 콘텐츠 게시 권한(앱 심사)이 필요합니다. 영상은 "공개 지면 주소"를 통해 메타가 가져가므로 위 SMTP 섹션의 공개 지면 주소도 채워 주세요.</div>
+      <hr class="sep">
+      <h4 style="font-weight:800;margin-bottom:14px">틱톡 업로드</h4>
+      <div class="field"><label>액세스 토큰</label><input class="input" type="password" id="sTtToken" placeholder="${p.tiktok_token_set?'설정됨 (변경 시 입력)':'act.xxxx'}" ${canEdit?'':'disabled'}></div>
+      <div class="flex gap">
+        <div class="field" style="flex:1"><label>Client Key (토큰 갱신용, 선택)</label><input class="input" id="sTtKey" value="${IG.esc(p.tiktok_client_key||'')}" placeholder="awxxxx" ${canEdit?'':'disabled'}></div>
+        <div class="field" style="flex:1"><label>Client Secret (선택)</label><input class="input" type="password" id="sTtSecret" placeholder="${p.tiktok_secret_set?'설정됨 (변경 시 입력)':'client secret'}" ${canEdit?'':'disabled'}></div>
+      </div>
+      <div class="field"><label>리프레시 토큰 (선택)</label><input class="input" type="password" id="sTtRefresh" placeholder="${p.tiktok_token_set?'설정됨 (변경 시 입력)':'refresh token'}" ${canEdit?'':'disabled'}></div>
+      <div class="hint">TikTok for Developers 앱 + content.posting 스코프로 받은 토큰을 넣으세요. 미심사 앱은 비공개(본인만)로만 게시되며, 심사 통과 후 공개 게시가 열립니다.</div>
+      ${canEdit?`<button class="btn btn-primary btn-lg" style="margin-top:16px" onclick="saveSettings()">저장</button>`:'<div class="hint">설정 변경은 편집자 이상만 가능합니다.</div>'}
+    </div>`;
+}
+async function saveSettings(){
+  const body={name:document.getElementById('sName').value.trim(),tagline:document.getElementById('sTag').value.trim(),description:document.getElementById('sDesc').value.trim(),brand_color:document.getElementById('sBrand').value,accent_color:document.getElementById('sAccent').value,publisher:document.getElementById('sPublisher').value.trim(),ads_enabled:document.getElementById('sAds').checked,ad_client:document.getElementById('sAdClient').value.trim(),ad_slot:document.getElementById('sAdSlot').value.trim(),rsshub_base:document.getElementById('sRsshub').value.trim(),webhook_url:document.getElementById('sWebhook').value.trim(),
+    smtp_host:document.getElementById('sSmtpHost').value.trim(),smtp_port:document.getElementById('sSmtpPort').value.trim(),smtp_user:document.getElementById('sSmtpUser').value.trim(),smtp_from:document.getElementById('sSmtpFrom').value.trim(),site_url:document.getElementById('sSiteUrl').value.trim()};
+  const smtpPass=document.getElementById('sSmtpPass').value;
+  if(smtpPass) body.smtp_pass=smtpPass;
+  body.yt_client_id=document.getElementById('sYtId').value.trim();
+  const ytSecret=document.getElementById('sYtSecret').value; if(ytSecret) body.yt_client_secret=ytSecret;
+  const ytToken=document.getElementById('sYtToken').value; if(ytToken) body.yt_refresh_token=ytToken;
+  // 폰트
+  body.video_font=document.getElementById('sVideoFont').value;
+  body.web_font=document.getElementById('sWebFont').value;
+  // 인스타/틱톡
+  body.ig_user_id=document.getElementById('sIgUser').value.trim();
+  const igT=document.getElementById('sIgToken').value; if(igT) body.ig_access_token=igT;
+  body.tiktok_client_key=document.getElementById('sTtKey').value.trim();
+  const ttT=document.getElementById('sTtToken').value; if(ttT) body.tiktok_access_token=ttT;
+  const ttS=document.getElementById('sTtSecret').value; if(ttS) body.tiktok_client_secret=ttS;
+  const ttR=document.getElementById('sTtRefresh').value; if(ttR) body.tiktok_refresh_token=ttR;
+  try{ const {publication}=await IG.api('/api/publications/'+state.current.id,{method:'PUT',body}); state.current=Object.assign(state.current,publication); const idx=state.pubs.findIndex(x=>x.id===publication.id); if(idx>=0)state.pubs[idx]=Object.assign(state.pubs[idx],publication); document.getElementById('pubSelect').innerHTML=state.pubs.map(x=>`<option value="${x.id}" ${x.id===state.current.id?'selected':''}>${IG.esc(x.name)}</option>`).join(''); IG.toast('저장되었습니다'); }
+  catch(e){ IG.toast(e.message,true); }
+}
+
+/* ---------- 창간 마법사 ---------- */
+let slugTimer=null;
+function openFound(){ document.getElementById('foundModal').classList.add('show'); previewBanner(); }
+function closeFound(){ if(state.pubs.length) document.getElementById('foundModal').classList.remove('show'); else IG.toast('먼저 언론사를 창간해 주세요',true); }
+function previewBanner(){
+  const name=document.getElementById('fName').value||'제호';
+  document.getElementById('bannerPrev').textContent=name;
+  document.getElementById('bannerPrev').style.background=`linear-gradient(135deg,${document.getElementById('fBrand').value},${document.getElementById('fAccent').value})`;
+}
+function checkSlug(){
+  const v=document.getElementById('fSlug').value.trim();
+  document.getElementById('slugPrev').textContent=v||'winterpress';
+  clearTimeout(slugTimer);
+  if(!v)return;
+  slugTimer=setTimeout(async()=>{
+    try{ const r=await IG.api('/api/publications/check-slug?slug='+encodeURIComponent(v)); document.getElementById('slugHint').innerHTML=r.available?`공개 지면 주소: /p/<b>${r.slug}</b> ✓ 사용 가능`:`<span style="color:var(--accent)">이미 사용 중인 주소입니다</span>`; }catch{}
+  },400);
+}
+async function doFound(){
+  const name=document.getElementById('fName').value.trim();
+  if(!name) return IG.toast('언론사 이름을 입력해 주세요',true);
+  const btn=document.getElementById('foundBtn'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> 창간 중…';
+  try{
+    const body={name,tagline:document.getElementById('fTag').value.trim(),description:document.getElementById('fDesc').value.trim(),slug:document.getElementById('fSlug').value.trim(),brand_color:document.getElementById('fBrand').value,accent_color:document.getElementById('fAccent').value};
+    const {publication}=await IG.api('/api/publications',{method:'POST',body});
+    IG.toast('🎉 '+publication.name+' 창간을 축하합니다!');
+    document.getElementById('foundModal').classList.remove('show');
+    ['fName','fTag','fDesc','fSlug'].forEach(id=>document.getElementById(id).value='');
+    state.current=publication; await loadPubs(); document.getElementById('pubSelect').value=publication.id; await selectPub(publication.id);
+  }catch(e){ IG.toast(e.message,true); }
+  finally{ btn.disabled=false; btn.textContent='창간하기'; }
+}
+
+boot();
+</script>
+</body>
+</html>

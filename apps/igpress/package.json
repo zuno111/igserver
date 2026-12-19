@@ -1,0 +1,37 @@
+{
+  "name": "igpress",
+  "version": "1.0.0",
+  "description": "igPress - 누구나 자기 언론사를 창간하고 운영하는 멀티테넌트 퍼블리싱 플랫폼",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "seed": "node lib/seed.js",
+    "build": "yao-pkg --config pkg.config.json ."
+  },
+  "bin": {
+    "igpress": "server.js"
+  },
+  "keywords": [
+    "press",
+    "publishing",
+    "cms",
+    "multi-tenant",
+    "ai",
+    "studio-ig"
+  ],
+  "author": "STUDIO ig",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "better-sqlite3": "^11.3.0",
+    "express": "^4.21.0",
+    "jsonwebtoken": "^9.0.2",
+    "nodemailer": "^6.9.16",
+    "sharp": "^0.33.5"
+  },
+  "devDependencies": {
+    "@yao-pkg/pkg": "^6.23.0"
+  }
+}

@@ -1,0 +1,69 @@
+# igPress + RSSHub 통합 실행
+# 한 번에 실행:  docker compose up -d
+# igPress → http://localhost:4100 , RSSHub → http://localhost:1200
+# igPress 의 소셜 모니터링(인스타·틱톡·X)이 같은 네트워크의 RSSHub 를 자동으로 사용합니다.
+
+services:
+  igpress:
+    build: .
+    image: igpress:latest
+    container_name: igpress
+    restart: unless-stopped
+    ports:
+      - "4100:4100"
+    environment:
+      - PORT=4100
+      - IGPRESS_NO_OPEN=1
+      - IGPRESS_DATA_DIR=/data
+      # 같은 compose 네트워크의 RSSHub 를 기본 브릿지로 사용 → 계정명만으로 등록 가능
+      - IGPRESS_RSSHUB_BASE=http://rsshub:1200
+      # 자동 수집 주기(분). 0이면 수동만.
+      - IGPRESS_POLL_MIN=${IGPRESS_POLL_MIN:-30}
+      # 수집 실패 재시도/알림/자동중지
+      - IGPRESS_RETRY=${IGPRESS_RETRY:-2}
+      - IGPRESS_FAIL_ALERT=${IGPRESS_FAIL_ALERT:-3}
+      - IGPRESS_FAIL_DISABLE=${IGPRESS_FAIL_DISABLE:-0}
+      - IGPRESS_WEBHOOK_URL=${IGPRESS_WEBHOOK_URL:-}
+      # 뉴스레터 SMTP(서버 전역 기본값. 언론사별 설정이 우선)
+      - SMTP_HOST=${SMTP_HOST:-}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_USER=${SMTP_USER:-}
+      - SMTP_PASS=${SMTP_PASS:-}
+      - SMTP_FROM=${SMTP_FROM:-}
+      # 예약/발행 알림 메일의 링크 베이스(공개 접속 주소). 언론사별 site_url 설정이 우선
+      - IGPRESS_SITE_URL=${IGPRESS_SITE_URL:-}
+      # 토큰 서명키(실서비스 시 .env 로 지정 권장)
+      - JWT_SECRET=${JWT_SECRET:-change-me-to-a-long-random-string}
+      # (선택) AI 키 — 있으면 실시간 생성/재작성
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      # (선택) 유튜브 핸들 변환
+      - YOUTUBE_API_KEY=${YOUTUBE_API_KEY:-}
+    volumes:
+      - igpress_data:/data
+    depends_on:
+      - rsshub
+
+  rsshub:
+    image: diygod/rsshub:latest
+    container_name: rsshub
+    restart: unless-stopped
+    ports:
+      - "1200:1200"
+    environment:
+      - NODE_ENV=production
+      - CACHE_TYPE=redis
+      - REDIS_URL=redis://redis:6379/
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:7-alpine
+    container_name: igpress-redis
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+
+volumes:
+  igpress_data:
+  redis_data:

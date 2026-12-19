@@ -1,0 +1,71 @@
+name: build-standalone
+
+# main 에 push 하거나 수동 실행하면 Windows/macOS/Linux 단독 실행파일을 빌드합니다.
+# 각 OS 러너에서 네이티브 모듈(better-sqlite3)을 빌드하고, pkg로 단일 실행파일을 만든 뒤
+# 실제로 서버를 띄워 동작까지 확인(smoke test)하고 Artifacts 로 올립니다.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: node22-win-x64
+            out: igpress-win-x64.exe
+            health: pwsh
+          - os: macos-latest
+            target: node22-macos-arm64
+            out: igpress-macos-arm64
+            health: bash
+          - os: ubuntu-latest
+            target: node22-linux-x64
+            out: igpress-linux-x64
+            health: bash
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: 의존성 설치
+        run: npm ci || npm install
+
+      - name: 단독 실행파일 빌드
+        run: npx @yao-pkg/pkg server.js --targets ${{ matrix.target }} --output dist/${{ matrix.out }} --config pkg.config.json
+
+      - name: 실행 확인 (smoke test, bash)
+        if: matrix.health == 'bash'
+        run: |
+          chmod +x dist/${{ matrix.out }}
+          IGPRESS_NO_OPEN=1 PORT=4155 ./dist/${{ matrix.out }} &
+          SVPID=$!
+          sleep 4
+          curl -sf http://localhost:4155/api/health || (echo "헬스체크 실패" && kill $SVPID && exit 1)
+          echo "서버 정상 구동 확인"
+          kill $SVPID
+
+      - name: 실행 확인 (smoke test, windows)
+        if: matrix.health == 'pwsh'
+        shell: pwsh
+        run: |
+          $env:IGPRESS_NO_OPEN="1"; $env:PORT="4155"
+          $p = Start-Process -FilePath "dist/${{ matrix.out }}" -PassThru
+          Start-Sleep -Seconds 5
+          try { $r = Invoke-WebRequest -Uri "http://localhost:4155/api/health" -UseBasicParsing; Write-Host "서버 정상 구동 확인: $($r.StatusCode)" }
+          catch { Write-Host "헬스체크 실패"; Stop-Process -Id $p.Id; exit 1 }
+          Stop-Process -Id $p.Id
+
+      - name: Artifact 업로드
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.out }}
+          path: dist/${{ matrix.out }}
+          if-no-files-found: error
