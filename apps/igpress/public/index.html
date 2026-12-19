@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>igPress — 누구나 언론사를 창간합니다</title>
+<meta name="description" content="주제만 던지면 AI가 기사 초안을 쓰고, 나만의 지면으로 발행합니다. igPress에서 당신의 언론사를 창간하세요.">
+<link rel="stylesheet" href="/app.css">
+<style>
+.nav{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav .wrap{height:64px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:21px;font-weight:900;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.logo .mark{background:var(--ink);color:#fff;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px}
+.logo .dot{color:var(--accent)}
+
+.hero{padding:88px 0 64px;text-align:center;background:linear-gradient(180deg,#fff,var(--bg-soft))}
+.hero .kicker{display:inline-block;background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:13px;padding:7px 14px;border-radius:100px;margin-bottom:22px;letter-spacing:.02em}
+.hero h1{font-size:clamp(34px,5.5vw,58px);font-weight:900;line-height:1.1;letter-spacing:-.03em;margin-bottom:20px}
+.hero h1 .hl{color:var(--accent)}
+.hero p{font-size:clamp(16px,2.2vw,20px);color:var(--ink-soft);max-width:600px;margin:0 auto 34px;line-height:1.55}
+.hero .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+.stats{display:flex;gap:40px;justify-content:center;margin-top:52px;flex-wrap:wrap}
+.stats .s b{font-size:30px;font-weight:900;display:block;line-height:1}
+.stats .s span{font-size:13px;color:var(--ink-soft);font-weight:600}
+
+.features{padding:72px 0}
+.features h2{text-align:center;font-size:32px;font-weight:900;letter-spacing:-.02em;margin-bottom:12px}
+.features .sub{text-align:center;color:var(--ink-soft);margin-bottom:48px;font-size:17px}
+.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.feat{padding:28px;border:1px solid var(--line);border-radius:14px;background:#fff;transition:.2s}
+.feat:hover{box-shadow:var(--shadow);transform:translateY(-2px)}
+.feat .ic{width:46px;height:46px;border-radius:12px;background:var(--bg-soft);display:flex;align-items:center;justify-content:center;font-size:23px;margin-bottom:16px}
+.feat h3{font-size:18px;font-weight:800;margin-bottom:8px}
+.feat p{color:var(--ink-soft);font-size:14.5px}
+
+.directory{padding:40px 0 90px}
+.dir-head{display:flex;align-items:end;justify-content:space-between;margin-bottom:26px;border-bottom:2px solid var(--ink);padding-bottom:14px}
+.dir-head h2{font-size:26px;font-weight:900;letter-spacing:-.02em}
+.dir-head .cnt{color:var(--ink-soft);font-weight:700;font-size:14px}
+.pubgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.pubcard{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;transition:.2s;cursor:pointer;display:flex;flex-direction:column}
+.pubcard:hover{box-shadow:var(--shadow-lg);transform:translateY(-3px)}
+.pubcard .banner{height:84px;position:relative;display:flex;align-items:center;padding:0 20px}
+.pubcard .banner .pname{color:#fff;font-weight:900;font-size:19px;letter-spacing:-.01em;z-index:1;text-shadow:0 1px 8px rgba(0,0,0,.25)}
+.pubcard .body{padding:16px 20px 20px;flex:1;display:flex;flex-direction:column}
+.pubcard .tag{color:var(--ink-soft);font-size:14px;margin-bottom:12px;flex:1}
+.pubcard .meta{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;color:#90909a;font-weight:600}
+.pubcard .meta .go{color:var(--accent);font-weight:800}
+.empty{text-align:center;padding:60px 20px;color:#a0a0a8}
+
+footer{border-top:1px solid var(--line);padding:40px 0;background:var(--bg-soft)}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;color:var(--ink-soft);font-size:13px}
+
+.auth-tabs{display:flex;gap:4px;background:var(--bg-soft);padding:4px;border-radius:10px;margin-bottom:20px}
+.auth-tabs button{flex:1;height:38px;border-radius:7px;font-weight:700;font-size:14px;color:var(--ink-soft)}
+.auth-tabs button.on{background:#fff;color:var(--ink);box-shadow:var(--shadow)}
+
+@media(max-width:820px){.fgrid,.pubgrid{grid-template-columns:1fr}.stats{gap:28px}}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="wrap">
+    <a href="/" class="logo"><span class="mark">ig</span>Press<span class="dot">.</span></a>
+    <div class="flex ac gap-sm" id="navRight"></div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="wrap">
+    <span class="kicker">1인 미디어 시대의 창간 플랫폼</span>
+    <h1>누구나, 자기 이름의<br><span class="hl">언론사</span>를 창간합니다</h1>
+    <p>주제만 정하면 AI가 기사 초안을 작성하고, 나만의 지면으로 발행합니다. 편집국·필진·구독까지, 진짜 언론사를 운영하세요.</p>
+    <div class="cta">
+      <button class="btn btn-accent btn-lg" onclick="startFound()">무료로 창간하기</button>
+      <a href="#directory" class="btn btn-ghost btn-lg">창간된 언론사 둘러보기</a>
+    </div>
+    <div class="stats" id="heroStats">
+      <div class="s"><b id="stPub">—</b><span>창간된 언론사</span></div>
+      <div class="s"><b id="stArt">—</b><span>발행된 기사</span></div>
+      <div class="s"><b>AI</b><span>기사 초안 생성</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="features">
+  <div class="wrap">
+    <h2>창간부터 운영까지, 한 곳에서</h2>
+    <p class="sub">신문사가 하는 일을 혼자서도 할 수 있도록 설계했습니다.</p>
+    <div class="fgrid">
+      <div class="feat"><div class="ic">🏛️</div><h3>3분이면 창간</h3><p>언론사명·슬로건·브랜드 색만 정하면 전용 지면과 기본 편집국이 즉시 만들어집니다.</p></div>
+      <div class="feat"><div class="ic">✍️</div><h3>AI 기사 작성</h3><p>주제와 키워드를 넣으면 제목·요약·본문 초안이 나옵니다. 문체와 분량도 선택합니다.</p></div>
+      <div class="feat"><div class="ic">📰</div><h3>나만의 지면</h3><p>속보·정치·경제 같은 카테고리로 구성된 신문 형태의 공개 지면으로 발행됩니다.</p></div>
+      <div class="feat"><div class="ic">👥</div><h3>편집국·필진</h3><p>발행인·편집자·기자 권한을 나눠 여러 명이 함께 지면을 운영할 수 있습니다.</p></div>
+      <div class="feat"><div class="ic">🔔</div><h3>독자 구독</h3><p>독자가 이메일로 구독하고 댓글을 남깁니다. 조회수와 구독자 수를 지표로 봅니다.</p></div>
+      <div class="feat"><div class="ic">💰</div><h3>광고 수익화</h3><p>지면마다 광고 영역을 켜고 광고 코드를 넣으면 발행 기사로 수익을 만듭니다.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="directory" id="directory">
+  <div class="wrap">
+    <div class="dir-head">
+      <h2>창간된 언론사</h2>
+      <span class="cnt" id="dirCnt"></span>
+    </div>
+    <div class="pubgrid" id="pubGrid"><div class="empty">불러오는 중…</div></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div><strong>igPress</strong> · STUDIO ig — 1인 미디어 창간 플랫폼</div>
+    <div>© 2026 STUDIO ig</div>
+  </div>
+</footer>
+
+<!-- 로그인/가입 모달 -->
+<div class="modal-bg" id="authModal">
+  <div class="modal">
+    <div class="modal-head"><h3 id="authTitle">시작하기</h3><button class="x" onclick="closeAuth()">×</button></div>
+    <div class="modal-body">
+      <div class="auth-tabs">
+        <button id="tabLogin" class="on" onclick="switchTab('login')">로그인</button>
+        <button id="tabReg" onclick="switchTab('reg')">회원가입</button>
+      </div>
+      <div class="field" id="nameField" style="display:none"><label>이름</label><input class="input" id="aName" placeholder="홍길동"></div>
+      <div class="field"><label>이메일</label><input class="input" id="aEmail" type="email" placeholder="you@example.com"></div>
+      <div class="field"><label>비밀번호</label><input class="input" id="aPass" type="password" placeholder="6자 이상"></div>
+      <button class="btn btn-primary btn-lg" style="width:100%" id="authBtn" onclick="doAuth()">로그인</button>
+    </div>
+  </div>
+</div>
+
+<script src="/common.js"></script>
+<script>
+let authMode = 'login', pendingFound = false;
+
+function renderNav(){
+  const u = IG.getUser(), el = document.getElementById('navRight');
+  if(u){
+    el.innerHTML = `<a href="/console" class="btn btn-ghost btn-sm">내 편집국</a>
+      <span class="small muted" style="margin:0 4px">${IG.esc(u.name)}님</span>
+      <button class="btn btn-ghost btn-sm" onclick="logout()">로그아웃</button>`;
+  } else {
+    el.innerHTML = `<button class="btn btn-ghost btn-sm" onclick="openAuth('login')">로그인</button>
+      <button class="btn btn-primary btn-sm" onclick="openAuth('reg')">시작하기</button>`;
+  }
+}
+function logout(){ IG.clearAuth(); renderNav(); IG.toast('로그아웃되었습니다'); }
+
+function openAuth(mode){ switchTab(mode); document.getElementById('authModal').classList.add('show'); }
+function closeAuth(){ document.getElementById('authModal').classList.remove('show'); pendingFound=false; }
+function switchTab(mode){
+  authMode = mode;
+  document.getElementById('tabLogin').classList.toggle('on', mode==='login');
+  document.getElementById('tabReg').classList.toggle('on', mode==='reg');
+  document.getElementById('nameField').style.display = mode==='reg'?'block':'none';
+  document.getElementById('authTitle').textContent = mode==='reg'?'회원가입':'로그인';
+  document.getElementById('authBtn').textContent = mode==='reg'?'가입하고 시작':'로그인';
+}
+async function doAuth(){
+  const email=document.getElementById('aEmail').value.trim();
+  const pass=document.getElementById('aPass').value;
+  const name=document.getElementById('aName').value.trim();
+  const btn=document.getElementById('authBtn');
+  if(!email||!pass) return IG.toast('이메일과 비밀번호를 입력해 주세요',true);
+  if(authMode==='reg'&&!name) return IG.toast('이름을 입력해 주세요',true);
+  btn.disabled=true; btn.innerHTML='<span class="spin"></span>';
+  try{
+    const path = authMode==='reg'?'/api/auth/register':'/api/auth/login';
+    const body = authMode==='reg'?{email,password:pass,name}:{email,password:pass};
+    const r = await IG.api(path,{method:'POST',body});
+    IG.setAuth(r.token,r.user);
+    IG.toast(authMode==='reg'?'환영합니다, '+r.user.name+'님':'로그인되었습니다');
+    closeAuth(); renderNav();
+    if(authMode==='reg'){ location.href='/console?found=1'; }
+    else if(pendingFound){ pendingFound=false; location.href='/console?found=1'; }
+  }catch(e){ IG.toast(e.message,true); }
+  finally{ btn.disabled=false; btn.textContent=authMode==='reg'?'가입하고 시작':'로그인'; }
+}
+
+function startFound(){
+  if(IG.getUser()){ location.href='/console?found=1'; }
+  else { pendingFound=true; openAuth('reg'); }
+}
+
+async function loadDirectory(){
+  try{
+    const {publications} = await IG.api('/api/public/publications');
+    const grid = document.getElementById('pubGrid');
+    const totalArt = publications.reduce((a,p)=>a+(p.article_count||0),0);
+    document.getElementById('stPub').textContent = publications.length;
+    document.getElementById('stArt').textContent = totalArt;
+    document.getElementById('dirCnt').textContent = publications.length+'개 매체';
+    if(!publications.length){
+      grid.innerHTML='<div class="empty">아직 창간된 언론사가 없습니다. 첫 번째 창간의 주인공이 되어 보세요.</div>';
+      return;
+    }
+    grid.innerHTML = publications.map(p=>`
+      <div class="pubcard" onclick="location.href='/p/${encodeURIComponent(p.slug)}'">
+        <div class="banner" style="background:linear-gradient(135deg,${IG.esc(p.brand_color)},${IG.esc(p.accent_color)})">
+          <span class="pname">${IG.esc(p.logo_text||p.name)}</span>
+        </div>
+        <div class="body">
+          <div class="tag">${IG.esc(p.tagline||p.description||'독립 언론')}</div>
+          <div class="meta"><span>발행인 ${IG.esc(p.publisher||'—')} · 기사 ${p.article_count}건</span><span class="go">지면 보기 →</span></div>
+        </div>
+      </div>`).join('');
+  }catch(e){ document.getElementById('pubGrid').innerHTML='<div class="empty">목록을 불러오지 못했습니다.</div>'; }
+}
+
+document.getElementById('aPass').addEventListener('keydown',e=>{if(e.key==='Enter')doAuth()});
+renderNav(); loadDirectory();
+</script>
+</body>
+</html>

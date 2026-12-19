@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>언론사 — igPress</title>
+<link rel="stylesheet" href="/app.css">
+<style>
+.masthead{border-bottom:3px solid var(--pub-brand,#141416)}
+.mast-top{background:var(--pub-brand,#141416);color:#fff}
+.mast-top .wrap{height:40px;display:flex;align-items:center;justify-content:space-between;font-size:12.5px}
+.mast-top .date{opacity:.85;font-weight:600}
+.mast-top a{opacity:.9;font-weight:700}
+.mast-main{text-align:center;padding:26px 0 20px}
+.mast-main .title{font-size:clamp(32px,6vw,52px);font-weight:900;letter-spacing:-.02em;color:var(--pub-brand,#141416);line-height:1}
+.mast-main .slogan{color:var(--ink-soft);font-weight:600;margin-top:8px;font-size:15px}
+.catnav{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:50}
+.catnav .wrap{display:flex;gap:2px;overflow-x:auto;height:50px;align-items:center}
+.catnav a{padding:0 16px;height:50px;display:flex;align-items:center;font-weight:700;font-size:14.5px;color:var(--ink-soft);white-space:nowrap;border-bottom:3px solid transparent;transition:.12s}
+.catnav a:hover{color:var(--ink)}
+.catnav a.on{color:var(--pub-accent,#d7263d);border-bottom-color:var(--pub-accent,#d7263d)}
+
+.layout{display:grid;grid-template-columns:1fr 300px;gap:38px;padding:30px 0 60px}
+.main-col{min-width:0}
+.aside-col{display:flex;flex-direction:column;gap:22px}
+
+.lead{border-bottom:2px solid var(--line);padding-bottom:26px;margin-bottom:26px;cursor:pointer}
+.lead .cat{color:var(--pub-accent,#d7263d);font-weight:800;font-size:13px;letter-spacing:.03em}
+.lead h2{font-size:clamp(26px,3.6vw,38px);font-weight:900;line-height:1.15;letter-spacing:-.02em;margin:8px 0 12px}
+.lead p{color:var(--ink-soft);font-size:16.5px;line-height:1.6}
+.lead .by{margin-top:12px;font-size:13px;color:#90909a;font-weight:600}
+.lead .cover{width:100%;aspect-ratio:16/8;object-fit:cover;border-radius:12px;margin-bottom:16px;background:var(--bg-soft)}
+
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+.acard{cursor:pointer;border-bottom:1px solid var(--line-soft);padding-bottom:18px}
+.acard .cat{color:var(--pub-accent,#d7263d);font-weight:800;font-size:12px}
+.acard h3{font-size:18.5px;font-weight:800;line-height:1.3;margin:6px 0 7px;letter-spacing:-.01em}
+.acard:hover h3{color:var(--pub-accent,#d7263d)}
+.acard p{color:var(--ink-soft);font-size:14px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.acard .by{margin-top:9px;font-size:12px;color:#a0a0a8;font-weight:600}
+
+.aside-box{border:1px solid var(--line);border-radius:12px;padding:20px}
+.aside-box h4{font-size:14px;font-weight:800;padding-bottom:10px;border-bottom:2px solid var(--pub-brand,#141416);margin-bottom:14px}
+.rank{display:flex;gap:12px;padding:10px 0;cursor:pointer;align-items:start}
+.rank .num{font-size:18px;font-weight:900;color:var(--pub-accent,#d7263d);line-height:1.2;width:22px;flex-shrink:0}
+.rank .rt{font-size:14px;font-weight:700;line-height:1.35}
+.rank:hover .rt{color:var(--pub-accent,#d7263d)}
+
+.sub-box{background:var(--bg-soft);border-radius:12px;padding:22px;text-align:center}
+.sub-box h4{font-size:16px;font-weight:800;margin-bottom:6px}
+.sub-box p{font-size:13px;color:var(--ink-soft);margin-bottom:14px}
+.sub-cats{display:flex;flex-wrap:wrap;gap:6px}
+.sub-cat{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;background:#fff;border:1px solid var(--line);border-radius:100px;padding:5px 10px;cursor:pointer;user-select:none}
+.sub-cat input{margin:0}
+
+/* 기사 상세 */
+.article-view{max-width:720px;margin:0 auto;padding:34px 0 60px}
+.av-cat{color:var(--pub-accent,#d7263d);font-weight:800;font-size:14px}
+.av-title{font-size:clamp(28px,4.5vw,42px);font-weight:900;line-height:1.2;letter-spacing:-.02em;margin:10px 0 16px}
+.av-summary{font-size:19px;color:var(--ink-soft);line-height:1.6;font-weight:500;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.av-meta{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:2px solid var(--pub-brand,#141416);margin-bottom:28px;font-size:13.5px;color:#90909a;font-weight:600}
+.av-cover{width:100%;border-radius:12px;margin-bottom:26px}
+.av-body{font-size:17.5px;line-height:1.95;color:#222}
+.av-body p{margin-bottom:22px}
+.gallery{margin:30px 0}
+.gallery-title{font-size:15px;font-weight:800;padding-bottom:8px;border-bottom:2px solid var(--pub-brand,#141416);margin-bottom:14px}
+.gallery-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.gallery-grid a{display:block;border-radius:8px;overflow:hidden;background:var(--bg-soft);aspect-ratio:16/9}
+.gallery-grid img{width:100%;height:100%;object-fit:cover;transition:.2s}
+.gallery-grid a:hover img{transform:scale(1.05)}
+@media(max-width:600px){.gallery-grid{grid-template-columns:repeat(2,1fr)}}
+.backlink{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--ink-soft);margin-bottom:20px;font-size:14px}
+.backlink:hover{color:var(--ink)}
+
+.comments{margin-top:44px;padding-top:28px;border-top:1px solid var(--line)}
+.comments h3{font-size:18px;font-weight:800;margin-bottom:16px}
+.cform{display:flex;gap:8px;margin-bottom:20px}
+.crow{padding:14px 0;border-bottom:1px solid var(--line-soft)}
+.crow .cn{font-weight:700;font-size:13.5px}
+.crow .cb{font-size:14.5px;margin-top:4px;color:#333}
+.crow .ct{font-size:11.5px;color:#a0a0a8;margin-top:4px}
+
+.site-footer{border-top:3px solid var(--pub-brand,#141416);background:var(--bg-soft);padding:30px 0;margin-top:40px}
+.site-footer .wrap{font-size:13px;color:var(--ink-soft)}
+.site-footer .ft-title{font-weight:900;font-size:17px;color:var(--pub-brand,#141416);margin-bottom:6px}
+.poweredby{margin-top:14px;font-size:12px;color:#a0a0a8}
+.poweredby a{font-weight:800;color:var(--ink-soft)}
+
+.center-load{text-align:center;padding:90px 20px;color:#a0a0a8}
+@media(max-width:800px){.layout{grid-template-columns:1fr;gap:28px}.grid{grid-template-columns:1fr}.aside-col{order:2}}
+</style>
+</head>
+<body>
+<div id="app"><div class="center-load">지면을 불러오는 중…</div></div>
+
+<script src="/common.js"></script>
+<script>
+let PUB=null, CATS=[], activeCat='';
+const parts=location.pathname.split('/').filter(Boolean); // ['p', slug, aslug?]
+const SLUG=decodeURIComponent(parts[1]||'');
+const ASLUG=parts[2]?decodeURIComponent(parts[2]):null;
+
+function applyTheme(p){
+  document.documentElement.style.setProperty('--pub-brand',p.brand_color||'#141416');
+  document.documentElement.style.setProperty('--pub-accent',p.accent_color||'#d7263d');
+  // 지면 폰트(고딕) 적용 — 방문자 브라우저가 CDN 웹폰트를 직접 로드
+  if(p.web_font_links && !document.getElementById('pubFontLinks')){
+    const holder=document.createElement('div'); holder.id='pubFontLinks'; holder.style.display='none';
+    holder.innerHTML=p.web_font_links; // <link> 태그들
+    document.head.appendChild(holder);
+    holder.querySelectorAll('link').forEach(l=>document.head.appendChild(l));
+  }
+  if(p.web_font_stack){ document.body.style.fontFamily=p.web_font_stack; document.documentElement.style.fontFamily=p.web_font_stack; }
+  document.title=p.name+(ASLUG?' — 기사':'');
+}
+function adHTML(place){
+  if(!PUB||!PUB.ads_enabled) return '';
+  const side=place==='side'?' ad-side':'';
+  if(PUB.ad_client&&PUB.ad_slot){
+    return `<ins class="adsbygoogle" style="display:block" data-ad-client="${IG.esc(PUB.ad_client)}" data-ad-slot="${IG.esc(PUB.ad_slot)}" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({})<\/script>`;
+  }
+  return `<div class="ad-slot${side}"><span>AD</span><span class="ad-tag">광고 영역 · 설정에서 광고 코드를 넣으면 실제 광고가 노출됩니다</span></div>`;
+}
+
+async function boot(){
+  if(!SLUG){ document.getElementById('app').innerHTML='<div class="center-load">잘못된 주소입니다.</div>'; return; }
+  try{
+    const d=await IG.api('/api/public/'+encodeURIComponent(SLUG));
+    PUB=d.publication; CATS=d.categories; applyTheme(PUB);
+  }catch(e){ document.getElementById('app').innerHTML='<div class="center-load">존재하지 않는 언론사입니다.<br><br><a href="/" class="btn btn-ghost">igPress 홈으로</a></div>'; return; }
+  if(ASLUG) renderArticle(); else renderFront();
+}
+
+function mastheadHTML(){
+  const today=new Date();
+  const dstr=today.getFullYear()+'년 '+(today.getMonth()+1)+'월 '+today.getDate()+'일';
+  const catLinks=[`<a href="/p/${encodeURIComponent(SLUG)}" class="${!activeCat?'on':''}">전체</a>`]
+    .concat(CATS.filter(c=>c.cnt>0||true).map(c=>`<a href="#" onclick="filterCat('${c.slug}');return false" class="${activeCat===c.slug?'on':''}">${IG.esc(c.name)}</a>`)).join('');
+  return `<header class="masthead">
+    <div class="mast-top"><div class="wrap"><span class="date">${dstr}</span><a href="/">igPress ↗</a></div></div>
+    <div class="mast-main"><div class="wrap"><div class="title">${IG.esc(PUB.logo_text||PUB.name)}</div>${PUB.tagline?`<div class="slogan">${IG.esc(PUB.tagline)}</div>`:''}</div></div>
+  </header>
+  <nav class="catnav"><div class="wrap">${catLinks}</div></nav>`;
+}
+function footerHTML(){
+  return `<footer class="site-footer"><div class="wrap">
+    <div class="ft-title">${IG.esc(PUB.name)}</div>
+    <div>${IG.esc(PUB.description||PUB.tagline||'')}</div>
+    <div style="margin-top:6px">발행인 ${IG.esc(PUB.publisher||'—')}${PUB.contact?' · '+IG.esc(PUB.contact):''} · 창간 ${IG.fmtDate(PUB.established)}</div>
+    <div class="poweredby">이 지면은 <a href="/">igPress</a>에서 창간·운영됩니다.</div>
+  </div></footer>`;
+}
+
+async function renderFront(){
+  document.getElementById('app').innerHTML=mastheadHTML()+`<div class="wrap"><div class="layout">
+    <div class="main-col" id="mainCol"><div class="center-load">기사 불러오는 중…</div></div>
+    <div class="aside-col" id="asideCol"></div>
+  </div></div>`+footerHTML();
+  const q=activeCat?('?category='+activeCat):'';
+  const {articles}=await IG.api('/api/public/'+encodeURIComponent(SLUG)+'/articles'+q);
+  const col=document.getElementById('mainCol');
+  if(!articles.length){ col.innerHTML='<div class="center-load">아직 발행된 기사가 없습니다.</div>'; }
+  else{
+    const lead=articles[0], rest=articles.slice(1);
+    let html='';
+    html+=`<div class="lead" onclick="openArt('${encodeURIComponent(lead.slug)}')">
+      ${lead.cover_url?`<img class="cover" src="${IG.esc(lead.cover_url)}">`:''}
+      <div class="cat">${IG.esc(lead.category||'종합')}</div>
+      <h2>${IG.esc(lead.title)}</h2>
+      <p>${IG.esc(lead.summary||'')}</p>
+      <div class="by">${IG.esc(lead.byline||'')} · ${IG.fmtDate(lead.published_at)} · ${lead.views} 조회</div>
+    </div>`;
+    html+=`<div style="margin:0 0 26px">${adHTML('inline')}</div>`;
+    html+=`<div class="grid">${rest.map(a=>`
+      <div class="acard" onclick="openArt('${encodeURIComponent(a.slug)}')">
+        <div class="cat">${IG.esc(a.category||'종합')}</div>
+        <h3>${IG.esc(a.title)}</h3>
+        <p>${IG.esc(a.summary||'')}</p>
+        <div class="by">${IG.esc(a.byline||'')} · ${IG.fmtDate(a.published_at)}</div>
+      </div>`).join('')}</div>`;
+    col.innerHTML=html;
+  }
+  // 사이드바
+  const all=(await IG.api('/api/public/'+encodeURIComponent(SLUG)+'/articles?limit=100')).articles;
+  const popular=[...all].sort((a,b)=>b.views-a.views).slice(0,5);
+  document.getElementById('asideCol').innerHTML=`
+    <div class="aside-box"><h4>많이 본 기사</h4>${popular.length?popular.map((a,i)=>`<div class="rank" onclick="openArt('${encodeURIComponent(a.slug)}')"><span class="num">${i+1}</span><span class="rt">${IG.esc(a.title)}</span></div>`).join(''):'<div class="small muted">기사가 쌓이면 표시됩니다.</div>'}</div>
+    <div>${adHTML('side')}</div>
+    <div class="sub-box"><h4>📨 구독하기</h4><p>${IG.esc(PUB.name)}의 새 기사를 메일로 받아 보세요.</p>
+      <div class="field" style="margin-bottom:8px"><input class="input" id="subEmail" placeholder="이메일 주소"></div>
+      ${CATS.length?`<div style="text-align:left;margin-bottom:10px"><div style="font-size:12px;font-weight:700;color:var(--ink-soft);margin-bottom:6px">관심 분야(선택 · 미선택 시 전체)</div>
+        <div class="sub-cats">${CATS.map(c=>`<label class="sub-cat"><input type="checkbox" value="${c.id}"> ${IG.esc(c.name)}</label>`).join('')}</div></div>`:''}
+      <button class="btn btn-accent" style="width:100%" onclick="subscribe()">구독 신청</button></div>`;
+  if(PUB.ad_client&&PUB.ad_slot) loadAdsense();
+}
+
+function filterCat(slug){ activeCat=slug===activeCat?'':slug; renderFront(); window.scrollTo(0,0); }
+function openArt(aslug){ location.href='/p/'+encodeURIComponent(SLUG)+'/'+aslug; }
+
+async function renderArticle(){
+  document.getElementById('app').innerHTML=mastheadHTML()+`<div class="wrap"><div id="artWrap"><div class="center-load">기사 불러오는 중…</div></div></div>`+footerHTML();
+  let data;
+  try{ data=await IG.api('/api/public/'+encodeURIComponent(SLUG)+'/articles/'+encodeURIComponent(ASLUG)); }
+  catch(e){ document.getElementById('artWrap').innerHTML='<div class="center-load">기사를 찾을 수 없습니다.<br><br><a href="/p/'+encodeURIComponent(SLUG)+'" class="btn btn-ghost">지면으로</a></div>'; return; }
+  const a=data.article;
+  const paras=String(a.body).split(/\n\n+/).map(p=>`<p>${IG.esc(p).replace(/\n/g,'<br>')}</p>`).join('');
+  document.getElementById('artWrap').innerHTML=`<div class="article-view">
+    <a href="/p/${encodeURIComponent(SLUG)}" class="backlink">← ${IG.esc(PUB.name)}</a>
+    <div class="av-cat">${IG.esc(a.category||'종합')}</div>
+    <h1 class="av-title">${IG.esc(a.title)}</h1>
+    ${a.summary?`<div class="av-summary">${IG.esc(a.summary)}</div>`:''}
+    <div class="av-meta"><span>${IG.esc(a.byline||PUB.name)}</span><span>${IG.fmtDate(a.published_at)} · ${a.views} 조회</span></div>
+    ${a.cover_url?`<img class="av-cover" src="${IG.esc(a.cover_url)}" onerror="this.style.display='none'">`:''}
+    <div class="av-body">${paras}</div>
+    ${(a.gallery&&a.gallery.length>1)?`<div class="gallery"><h4 class="gallery-title">공개된 장면</h4><div class="gallery-grid">${a.gallery.map(g=>`<a href="${IG.esc(g)}" target="_blank" rel="noopener"><img src="${IG.esc(g)}" loading="lazy" onerror="this.parentNode.style.display='none'"></a>`).join('')}</div></div>`:''}
+    <div style="margin:30px 0">${adHTML('inline')}</div>
+    ${data.related.length?`<div style="margin-top:30px"><h4 style="font-weight:800;border-bottom:2px solid var(--pub-brand);padding-bottom:8px;margin-bottom:12px">관련 기사</h4>${data.related.map(r=>`<div class="rank" onclick="openArt('${encodeURIComponent(r.slug)}')"><span class="num">·</span><span class="rt">${IG.esc(r.title)}</span></div>`).join('')}</div>`:''}
+    <div class="comments">
+      <h3>댓글</h3>
+      <div class="cform"><input class="input" id="cNick" placeholder="닉네임" style="max-width:120px"><input class="input" id="cBody" placeholder="댓글을 남겨 주세요" style="flex:1" onkeydown="if(event.key==='Enter')postComment(${a.id})"><button class="btn btn-primary" onclick="postComment(${a.id})">등록</button></div>
+      <div id="cList"></div>
+    </div>
+  </div>`;
+  loadComments(a.id);
+  if(PUB.ad_client&&PUB.ad_slot) loadAdsense();
+}
+
+async function loadComments(id){
+  try{ const {comments}=await IG.api('/api/public/articles/'+id+'/comments');
+    document.getElementById('cList').innerHTML=comments.length?comments.map(c=>`<div class="crow"><div class="cn">${IG.esc(c.nickname)}</div><div class="cb">${IG.esc(c.body)}</div><div class="ct">${IG.timeAgo(c.created_at)}</div></div>`).join(''):'<div class="small muted" style="padding:10px 0">첫 댓글을 남겨 보세요.</div>';
+  }catch{}
+}
+async function postComment(id){
+  const nickname=document.getElementById('cNick').value.trim()||'익명', body=document.getElementById('cBody').value.trim();
+  if(!body) return IG.toast('댓글 내용을 입력해 주세요',true);
+  try{ await IG.api('/api/public/articles/'+id+'/comments',{method:'POST',body:{nickname,body}}); document.getElementById('cBody').value=''; loadComments(id); IG.toast('댓글이 등록되었습니다'); }
+  catch(e){ IG.toast(e.message,true); }
+}
+async function subscribe(){
+  const email=document.getElementById('subEmail').value.trim();
+  if(!email) return IG.toast('이메일을 입력해 주세요',true);
+  const categories=Array.from(document.querySelectorAll('.sub-cat input:checked')).map(x=>+x.value);
+  try{ const r=await IG.api('/api/public/'+encodeURIComponent(SLUG)+'/subscribe',{method:'POST',body:{email,categories}}); IG.toast(r.already?'구독 정보가 업데이트되었습니다':(categories.length?'관심 분야로 구독 신청이 완료되었습니다':'구독 신청이 완료되었습니다')); document.getElementById('subEmail').value=''; document.querySelectorAll('.sub-cat input:checked').forEach(x=>x.checked=false); }
+  catch(e){ IG.toast(e.message,true); }
+}
+function loadAdsense(){
+  if(window._adsLoaded)return; window._adsLoaded=true;
+  const s=document.createElement('script'); s.async=true;
+  s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(PUB.ad_client);
+  s.crossOrigin='anonymous'; document.head.appendChild(s);
+}
+
+boot();
+</script>
+</body>
+</html>
